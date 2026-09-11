@@ -41,7 +41,7 @@ classDiagram
     Board "1" -- "0..*" DiagramElement : contains
     Board "1" -- "0..*" LibraryStencil : utilizes
     LibraryStencil "1" -- "0..*" DiagramElement : generates
-
+```
 
 ### Mapping Domain Model Concepts to the Codebase
 
