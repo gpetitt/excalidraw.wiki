@@ -1,28 +1,22 @@
 Part 1: Requirements (FURPS+)
 
 Functional: The system must allow users to draw vector shapes (rectangles, diamonds, ellipses, lines) on an infinite canvas and customize their appearance (stroke color, fill style, stroke width).
+          Evidence: Implemented in src/element/ (e.g., src/element/newElement.ts, src/element/typeChecks.ts) and rendered in src/renderer/renderScene.ts.
 
-Evidence: Implemented in src/element/ (e.g., src/element/newElement.ts, src/element/typeChecks.ts) and rendered in src/renderer/renderScene.ts.
+Usability: The system must provide keyboard shortcut accessibility for all core canvas operations (e.g., tool selection, undo/redo, zooming, selection movement) to allow full canvas navigation and creation without requiring a mouse or pointer device.
+          Evidence: Keyboard shortcuts and event bindings are defined in packages/excalidraw/keys.ts and mapped across UI components in packages/excalidraw/components/App.tsx (e.g., handleKeyDown).
 
-Usability: The UI must support internationalization (i18n), enabling dynamic locale switching across interface strings.
+Reliability: The system must automatically save canvas state locally so user progress is restored upon refreshing or navigating away.
+          Evidence: Handled in src/data/localStorage.ts and src/data/restore.ts.
 
-Evidence: Localization files located under src/i18n/locales/ (e.g., en.json, de.json) managed by src/i18n.ts.
+Performance: The canvas must maintain smooth, continuous rendering at up to 60 frames per second (FPS) while moving, dragging, or resizing elements, ensuring no input lag or screen stuttering during drawing.
+          Evidence: Implemented using optimized canvas rendering loops wrapped in requestAnimationFrame() inside packages/excalidraw/renderer/renderScene.ts and selective component state updates via Jotai atoms in packages/excalidraw/jotai.ts.
 
-Reliability: The system must automatically persist canvas state locally so user progress is restored upon refreshing or navigating away.
-
-Evidence: Handled in src/data/localStorage.ts and src/data/restore.ts.
-
-Performance: Real-time state updates (such as element position shifts during dragging) must minimize UI re-renders to maintain 60 FPS performance on large scenes.
-
-Evidence: State optimization using Jotai atoms in src/jotai.ts alongside canvas render loops in src/scene/ optimized via RAF (requestAnimationFrame).
-
-Supportability: The project must support modular component packaging and external integration as an npm package.
-
-Evidence: Excalidraw package wrapper and entry points defined in packages/excalidraw/index.tsx and configured via packages/excalidraw/README.md.
+Supportability: The system must support multiple spoken languages so non-English users can navigate the user interface in their native tongue.
+          Evidence: The repository stores translation files for dozens of languages under packages/excalidraw/locales/ (e.g., es-ES.json, fr-FR.json) managed by the translation system in packages/excalidraw/i18n.ts
 
 Plus (Implementation / Licensing): The codebase must adhere to open-source distribution under the MIT License.
-
-Evidence: LICENSE file in the root repository path.
+          Evidence: LICENSE file in the root repository path.
 
 Part 2: Actors
 
@@ -67,17 +61,11 @@ Success Guarantee:
 The newly created elements are drawn on the canvas surface, registered in the application state, and saved to browser local storage.
 
 Main Success Scenario:
-
 The user selects a shape tool (e.g., Rectangle) from the top toolbar.
-
 The system updates the active tool state and displays a selection highlight around the chosen tool.
-
 The user clicks and drags across the canvas surface to define the shape's dimensions.
-
 The system updates the scene element array and renders the new element on the active canvas layer in real time.
-
 The user releases the mouse button to complete the gesture.
-
 The system finalizes the element state, adds an entry to the undo history stack, and persists the scene state to local storage.
 
 Extensions:
@@ -117,17 +105,11 @@ Success Guarantee:
 A .png file representing the current scene is generated and downloaded via the user's browser download manager.
 
 Main Success Scenario:
-
 The user opens the main application menu and clicks "Export image".
-
 The system opens the Export modal overlay displaying an image preview along with export settings.
-
 The user toggles export options (e.g., selecting transparent background and 2x scale).
-
 The system re-renders the hidden preview canvas using selected settings and updates the modal preview image.
-
 The user clicks the "Export to PNG" button.
-
 The system encodes the rendered canvas context into a PNG Blob, triggers a local file download, and closes the modal.
 
 Extensions:
@@ -165,21 +147,13 @@ Success Guarantee:
 A shareable session link is generated, establishing a web socket / WebRTC connection that broadcasts canvas actions to connected clients.
 
 Main Success Scenario:
-
 The user clicks the "Live collaboration" button in the top header.
-
 The system displays the collaboration dialog with an option to start a session.
-
 The user clicks "Start session".
-
 The system generates a unique room ID and encryption key, opens a WebRTC/WebSocket connection to the signaling server, and displays a shareable room URL.
-
 The user copies and shares the room link with a collaborator.
-
 The collaborator navigates to the shared link, establishing a connection to the same session.
-
 The user edits an element on the canvas.
-
 The system serializes and encrypts the delta change, sending it across the active network socket to update remote clients.
 
 Extensions:
@@ -204,4 +178,4 @@ packages/excalidraw/collab/, src/excalidraw-app/collab/, src/components/LiveColl
 
 
 
-<img width="1758" height="796" alt="image" src="https://github.com/user-attachments/assets/21e9e2d4-66f7-48fe-9480-d03519cb5cd8" />
+<img width="1650" height="726" alt="image" src="https://github.com/user-attachments/assets/199c54a4-afe4-4738-b91b-24690fa7a070" />
