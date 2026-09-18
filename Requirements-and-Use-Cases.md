@@ -178,4 +178,4 @@ packages/excalidraw/collab/, src/excalidraw-app/collab/, src/components/LiveColl
 
 
 
-<img width="1650" height="726" alt="image" src="https://github.com/user-attachments/assets/199c54a4-afe4-4738-b91b-24690fa7a070" />
+<img width="1650" height="400" alt="image" src="https://github.com/user-attachments/assets/199c54a4-afe4-4738-b91b-24690fa7a070" />
