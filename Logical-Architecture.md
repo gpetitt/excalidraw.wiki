@@ -13,7 +13,7 @@ Excalidraw uses a **hybrid architecture** rather than following one textbook arc
 The following diagram represents the logical architecture of the Excalidraw project. The arrows show the main dependency direction between the application layer, editor functionality, domain functionality, collaboration subsystem, and supporting data/network services.
 
 flowchart TD
-```
+
     subgraph UI["Application / UI Layer"]
         APP["excalidraw-app<br/>App.tsx"]
     end
@@ -66,7 +66,7 @@ flowchart TD
     PORTAL --> FM
     PORTAL --> ENCRYPT
     PORTAL --> SOCKET
-```
+
 
 The diagram shows that the application depends on the reusable editor and collaboration functionality. The collaboration subsystem then coordinates lower-level services such as file management, Firebase persistence, local data, encryption, and Socket.IO communication. The architecture is not perfectly layered because some collaboration classes communicate with several different areas of the application.
 
