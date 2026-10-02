@@ -12,50 +12,52 @@ Excalidraw uses a **hybrid architecture** rather than following one textbook arc
 
 The following diagram represents the logical architecture of the Excalidraw project. The arrows show the main dependency direction between the application layer, editor functionality, domain functionality, collaboration subsystem, and supporting data/network services.
 
-```mermaid
 flowchart TD
-
+```
     subgraph UI["Application / UI Layer"]
-        APP["excalidraw-app/App.tsx"]
+        APP["excalidraw-app<br/>App.tsx"]
     end
 
     subgraph EDITOR["Editor Layer"]
-        EX["packages/excalidraw"]
-        COMP["packages/excalidraw/components"]
-        ACTIONS["packages/excalidraw/actions"]
-    end
+        EX["packages/<br/>excalidraw"]
+        COMP["components"]
+        ACTIONS["actions"]
 
-    subgraph DOMAIN["Domain / Element Layer"]
-        ELEMENT["packages/element"]
-        TYPES["packages/element/types"]
+        EX --> COMP
+        EX --> ACTIONS
     end
 
     subgraph COLLAB["Collaboration Layer"]
-        COL["excalidraw-app/collab/Collab.tsx"]
-        PORTAL["excalidraw-app/collab/Portal.tsx"]
+        COL["Collab.tsx"]
+        PORTAL["Portal.tsx"]
+
+        COL --> PORTAL
     end
 
-    subgraph DATA["Data / Persistence Layer"]
-        FM["excalidraw-app/data/FileManager.ts"]
-        FIREBASE["excalidraw-app/data/firebase.ts"]
-        LOCAL["excalidraw-app/data/LocalData.ts"]
-        ENCRYPT["packages/excalidraw/data/encryption.ts"]
+    subgraph DOMAIN["Domain Layer"]
+        ELEMENT["packages/<br/>element"]
+        TYPES["element/types"]
+
+        ELEMENT --> TYPES
     end
 
-    subgraph NETWORK["External Communication"]
-        SOCKET["Socket.IO Server"]
+    subgraph DATA["Data / Persistence"]
+        FM["FileManager"]
+        FIREBASE["Firebase"]
+        LOCAL["LocalData"]
+        ENCRYPT["Encryption"]
+    end
+
+    subgraph NETWORK["External"]
+        SOCKET["Socket.IO"]
     end
 
     APP --> EX
     APP --> COL
 
-    EX --> COMP
-    EX --> ACTIONS
     EX --> ELEMENT
 
-    COL --> EX
     COL --> ELEMENT
-    COL --> PORTAL
     COL --> FM
     COL --> FIREBASE
     COL --> LOCAL
