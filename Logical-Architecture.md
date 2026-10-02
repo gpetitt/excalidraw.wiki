@@ -1,10 +1,6 @@
-# CSCI 360: Logical Architecture and Interaction Diagrams
+Logical Architecture and Interaction Diagrams
 
-**Student Name:** Grant Petitt  
-**Date:** 10/2  
-**Project:** Excalidraw
 
----
 
 # Part 1: Identify the Architectural Style
 
