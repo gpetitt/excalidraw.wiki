@@ -1,6 +1,97 @@
 # SSDs and Operation Contracts
 
+# Part 1:
 
+<html>
+<body>
+<!--StartFragment--><html><head></head><body><h1><span>Part 1: Tighten the Domain Model</span></h1><p><span>I reviewed the nouns and noun phrases from the three fully-dressed use cases: </span><strong><span>Create System Architecture Diagram</span></strong><span>, </span><strong><span>Export Canvas to PNG Image</span></strong><span>, and </span><strong><span>Collaborate in Live Room Session</span></strong><span>. The following table classifies the important noun phrases as conceptual classes, attributes, or neither.</span></p>
+Noun phrase | Found in | Decision | Why
+-- | -- | -- | --
+User | All three use cases | Conceptual class | Represents the person interacting with Excalidraw.
+Canvas | Create Diagram / Export PNG | Conceptual class | Represents the drawing area containing the user's elements.
+Element | Create Diagram / Collaboration | Conceptual class | Represents an object placed on the canvas, such as a rectangle, arrow, or text element.
+element type | Create Diagram | Attribute of Element | Describes what kind of element was created.
+position | Create Diagram | Attribute of Element | Describes the location of an element on the canvas.
+status | Create Diagram | Attribute of Element | Describes the current state of an element.
+shape tool | Create Diagram | Neither | A user-interface tool rather than a domain concept.
+scene | Create Diagram / Collaboration | Conceptual class | Represents the collection of elements making up the drawing.
+history entry | Create Diagram | Conceptual class | Represents a recorded change that can be used for undo history.
+undo history | Create Diagram | Conceptual class | Represents the history of changes made to the drawing.
+export settings | Export PNG | Conceptual class | Represents the user's selected configuration for an export.
+scale | Export PNG | Attribute of ExportSettings | A value describing the size or resolution of the export.
+background | Export PNG | Attribute of ExportSettings | Describes whether/how the background is included.
+dark mode | Export PNG | Attribute of ExportSettings | Describes the selected appearance for the export.
+PNG image | Export PNG | Conceptual class (ExportedImage) | Represents the image produced from the canvas.
+image format | Export PNG | Attribute of ExportedImage | Describes the format of the exported image, such as PNG.
+export dialog | Export PNG | Neither | Part of the user interface, not the problem domain.
+preview | Export PNG | Neither | Temporary UI feedback rather than a persistent domain concept.
+collaboration session | Live Collaboration | Conceptual class | Represents an active collaborative drawing session.
+room ID | Live Collaboration | Attribute of CollaborationSession | Identifies a particular collaboration room.
+encryption key | Live Collaboration | Attribute of CollaborationSession | Describes the key associated with securing a collaboration session.
+session status | Live Collaboration | Attribute of CollaborationSession | Describes whether the collaboration session is active or inactive.
+room URL | Live Collaboration | Conceptual class | Represents the shareable reference used to join a collaboration room.
+collaborator | Live Collaboration | Conceptual class | Represents another participant in a live collaboration session.
+Socket.IO connection | Live Collaboration | Neither | An implementation/networking mechanism rather than a domain concept.
+collaboration dialog | Live Collaboration | Neither | User-interface functionality rather than a domain concept.
+
+<h2><span>Updated Domain Model</span></h2><p><span>The domain model was updated so that the conceptual classes identified from the use cases are represented explicitly. The model focuses on concepts in the Excalidraw problem domain rather than implementation classes from the source code.</span></p><pre><code><span>classDiagram
+
+    class User
+
+    class Canvas
+
+    class Scene
+
+    class Element {
+        elementType
+        position
+        endX
+        endY
+        status
+    }
+
+    class UndoHistory
+
+    class HistoryEntry
+
+    class ExportSettings {
+        scale
+        background
+        darkMode
+    }
+
+    class ExportedImage {
+        format
+        scale
+        background
+    }
+
+    class CollaborationSession {
+        roomId
+        encryptionKey
+        status
+    }
+
+    class RoomURL
+
+    class Collaborator
+
+    User "1" --&gt; "1" Canvas : works on
+    Canvas "1" --&gt; "1" Scene : displays
+    Scene "1" --&gt; "*" Element : contains
+
+    Canvas "1" --&gt; "1" UndoHistory : has
+    UndoHistory "1" --&gt; "*" HistoryEntry : contains
+    HistoryEntry "*" --&gt; "1" Element : records change to
+
+    Canvas "1" --&gt; "0..*" ExportedImage : exported as
+    ExportSettings "1" --&gt; "0..*" ExportedImage : configures
+
+    Canvas "1" --&gt; "0..1" CollaborationSession : shared through
+    CollaborationSession "1" --&gt; "1" RoomURL : identified by
+    CollaborationSession "1" --&gt; "*" Collaborator : includes</span></code></pre><h2><span>Changes From the Previous Domain Model</span></h2><p><span>I refined the previous domain model by using the three fully-dressed use cases to identify concepts that needed to be represented more clearly. I added concepts such as </span><code><span>HistoryEntry</span></code><span>, </span><code><span>ExportSettings</span></code><span>, </span><code><span>ExportedImage</span></code><span>, </span><code><span>CollaborationSession</span></code><span>, </span><code><span>RoomURL</span></code><span>, and </span><code><span>Collaborator</span></code><span> because they are important to the behaviors described in the use cases and operation contracts. I also left out implementation-specific concepts such as Socket.IO connections, dialogs, controllers, and managers because those describe how the software is implemented rather than the Excalidraw domain itself.</span></p></body></html><!--EndFragment-->
+</body>
+</html>
 # Part 2: System Sequence Diagrams
 
 ## SSD 1: Create System Architecture Diagram
