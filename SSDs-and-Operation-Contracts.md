@@ -1,36 +1,153 @@
-<html>
-<body>
-<!--StartFragment--><html><head></head><body><h1><span>Part 1: Tighten the Domain Model</span></h1><p><span>I reviewed the nouns and noun phrases from the three fully-dressed use cases: </span><strong><span>Create System Architecture Diagram</span></strong><span>, </span><strong><span>Export Canvas to PNG Image</span></strong><span>, and </span><strong><span>Collaborate in Live Room Session</span></strong><span>.</span></p>
-Noun Phrase | Found In | Decision | Why
--- | -- | -- | --
-User | All use cases | Conceptual class | Person using Excalidraw
-Canvas | Create / Export | Conceptual class | Contains the drawing
-Element | Create / Collaboration | Conceptual class | Object on the canvas
-element type | Create | Attribute of Element | Describes the element
-position | Create | Attribute of Element | Element location
-status | Create | Attribute of Element | Element state
-shape tool | Create | Neither | UI tool
-Scene | Create / Collaboration | Conceptual class | Collection of elements
-History Entry | Create | Conceptual class | Records a change
-Undo History | Create | Conceptual class | Collection of past changes
-Export Settings | Export | Conceptual class | Stores export configuration
-scale | Export | Attribute of Export Settings | Export size
-background | Export | Attribute of Export Settings | Export background
-dark mode | Export | Attribute of Export Settings | Export appearance
-PNG image | Export | Conceptual class | Produced image
-image format | Export | Attribute of Exported Image | File format
-export dialog | Export | Neither | UI component
-preview | Export | Neither | Temporary UI feedback
-Collaboration Session | Collaboration | Conceptual class | Active shared session
-room ID | Collaboration | Attribute of Collaboration Session | Identifies the room
-encryption key | Collaboration | Attribute of Collaboration Session | Secures the session
-session status | Collaboration | Attribute of Collaboration Session | Session state
-Room URL | Collaboration | Conceptual class | Shareable room reference
-Collaborator | Collaboration | Conceptual class | Session participant
-Socket.IO connection | Collaboration | Neither | Implementation detail
-collaboration dialog | Collaboration | Neither | UI component
+# Part 1: Tighten the Domain Model
 
-<h2><span>Updated Domain Model</span></h2><pre><code><span>classDiagram
+I reviewed the nouns and noun phrases from the three fully-dressed use cases: **Create System Architecture Diagram**, **Export Canvas to PNG Image**, and **Collaborate in Live Room Session**. Each noun phrase is classified below as a conceptual class, an attribute, or neither.
+
+## Create System Architecture Diagram
+
+**User**  
+- Found in: All three use cases
+- Decision: **Conceptual class**
+- Why: Person interacting with Excalidraw.
+
+**Canvas**  
+- Found in: Create Diagram / Export PNG
+- Decision: **Conceptual class**
+- Why: Contains the drawing.
+
+**Element**  
+- Found in: Create Diagram / Collaboration
+- Decision: **Conceptual class**
+- Why: Object placed on the canvas.
+
+**element type**  
+- Found in: Create Diagram
+- Decision: **Attribute of Element**
+- Why: Describes the type of element.
+
+**position**  
+- Found in: Create Diagram
+- Decision: **Attribute of Element**
+- Why: Describes the element's location.
+
+**status**  
+- Found in: Create Diagram
+- Decision: **Attribute of Element**
+- Why: Describes the element's current state.
+
+**shape tool**  
+- Found in: Create Diagram
+- Decision: **Neither**
+- Why: It is part of the user interface.
+
+**Scene**  
+- Found in: Create Diagram / Collaboration
+- Decision: **Conceptual class**
+- Why: Represents a collection of elements.
+
+**History Entry**  
+- Found in: Create Diagram
+- Decision: **Conceptual class**
+- Why: Represents a recorded change.
+
+**Undo History**  
+- Found in: Create Diagram
+- Decision: **Conceptual class**
+- Why: Represents the collection of previous changes.
+
+---
+
+## Export Canvas to PNG Image
+
+**Export Settings**  
+- Found in: Export PNG
+- Decision: **Conceptual class**
+- Why: Represents the configuration of an export.
+
+**scale**  
+- Found in: Export PNG
+- Decision: **Attribute of Export Settings**
+- Why: Describes the export scale.
+
+**background**  
+- Found in: Export PNG
+- Decision: **Attribute of Export Settings**
+- Why: Describes the export background.
+
+**dark mode**  
+- Found in: Export PNG
+- Decision: **Attribute of Export Settings**
+- Why: Describes the export appearance.
+
+**PNG image**  
+- Found in: Export PNG
+- Decision: **Conceptual class**
+- Why: Represents the image produced by an export.
+
+**image format**  
+- Found in: Export PNG
+- Decision: **Attribute of Exported Image**
+- Why: Describes the image's file format.
+
+**export dialog**  
+- Found in: Export PNG
+- Decision: **Neither**
+- Why: It is part of the user interface.
+
+**preview**  
+- Found in: Export PNG
+- Decision: **Neither**
+- Why: It is temporary user-interface feedback.
+
+---
+
+## Collaborate in Live Room Session
+
+**Collaboration Session**  
+- Found in: Live Collaboration
+- Decision: **Conceptual class**
+- Why: Represents an active shared drawing session.
+
+**room ID**  
+- Found in: Live Collaboration
+- Decision: **Attribute of Collaboration Session**
+- Why: Identifies the collaboration room.
+
+**encryption key**  
+- Found in: Live Collaboration
+- Decision: **Attribute of Collaboration Session**
+- Why: Represents the key used to secure the session.
+
+**session status**  
+- Found in: Live Collaboration
+- Decision: **Attribute of Collaboration Session**
+- Why: Describes the session's current state.
+
+**Room URL**  
+- Found in: Live Collaboration
+- Decision: **Conceptual class**
+- Why: Represents the shareable reference for the room.
+
+**Collaborator**  
+- Found in: Live Collaboration
+- Decision: **Conceptual class**
+- Why: Represents a participant in the session.
+
+**Socket.IO connection**  
+- Found in: Live Collaboration
+- Decision: **Neither**
+- Why: It is an implementation detail.
+
+**collaboration dialog**  
+- Found in: Live Collaboration
+- Decision: **Neither**
+- Why: It is part of the user interface.
+
+---
+
+## Updated Domain Model
+
+```mermaid id="8tfbmo"
+classDiagram
     direction TB
 
     class User
@@ -69,19 +186,23 @@ collaboration dialog | Collaboration | Neither | UI component
     class RoomURL
     class Collaborator
 
-    User --&gt; Canvas : works on
-    Canvas --&gt; Scene : displays
-    Scene --&gt; Element : contains
+    User --> Canvas : works on
 
-    Canvas --&gt; UndoHistory : has
-    UndoHistory --&gt; HistoryEntry : contains
-    HistoryEntry --&gt; Element : records
+    Canvas --> Scene : displays
+    Scene --> Element : contains
 
-    Canvas --&gt; ExportedImage : exported as
-    ExportSettings --&gt; ExportedImage : configures
+    Canvas --> UndoHistory : has
+    UndoHistory --> HistoryEntry : contains
+    HistoryEntry --> Element : records
 
-    Canvas --&gt; CollaborationSession : shared through
-    CollaborationSession --&gt; RoomURL : has
-    CollaborationSession --&gt; Collaborator : includes</span></code></pre><h2><span>Changes From Previous Domain Model</span></h2><p><span>I refined the previous domain model based on the three fully-dressed use cases. I added concepts needed for creating elements, exporting images, and collaborating. I left out UI and implementation details such as dialogs and Socket.IO because they are software details rather than domain concepts.</span></p></body></html><!--EndFragment-->
-</body>
-</html>
+    Canvas --> ExportedImage : exported as
+    ExportSettings --> ExportedImage : configures
+
+    Canvas --> CollaborationSession : shared through
+    CollaborationSession --> RoomURL : has
+    CollaborationSession --> Collaborator : includes
+```
+
+## Changes From Previous Domain Model
+
+I refined the previous domain model based on the three fully-dressed use cases. I added concepts needed for creating elements, exporting images, and collaborating. I left out UI and implementation details such as dialogs and Socket.IO because they describe the software implementation rather than the Excalidraw domain.
