@@ -1,11 +1,5 @@
 # SSDs and Operation Contracts
 
-**CSCI 360: Software Architecture, Security, and Testing**  
-**Student Name:** Grant Petitt  
-**Date:** 10/5/2026  
-**Project:** Excalidraw
-
----
 
 # Part 2: System Sequence Diagrams
 
