@@ -1,6 +1,42 @@
 <html>
 <body>
 <!--StartFragment--><html><head></head><body><h1><span>Security Analysis</span></h1><p><strong><span>CSCI 360: Software Architecture, Security, and Testing</span></strong><br><strong><span>Fall 2026</span></strong><br><strong><span>Student:</span></strong><span> Grant Petitt</span><br><strong><span>Date:</span></strong><span> November 4, 2026</span><br><strong><span>Project:</span></strong><span> Excalidraw</span><br><strong><span>Repository:</span></strong><span> </span><a href="https://github.com/gpetitt/excalidraw"><span>https://github.com/gpetitt/excalidraw</span></a></p><div><hr></div><h2><span>Project Overview</span></h2><p><span>For this assignment, I analyzed the security of Excalidraw, an open-source drawing application that supports collaborative editing, importing diagrams, and sharing drawings.</span></p><p><span>I focused on three major security concerns: unauthorized access to collaborative sessions, malicious Mermaid diagram input, and denial-of-service attacks against collaboration services.</span></p><p><span>I also examined Excalidraw's dependency tree, investigated previously reported security vulnerabilities, and selected an input-validation control to implement in my fork.</span></p><p><span>The purpose of this analysis is to identify potential weaknesses through source-code inspection and architectural reasoning, rather than attempting to exploit a live deployment.</span></p><div><hr></div><h1><span>Part 1: Misuse-Case Diagram</span></h1><p><span>A misuse case describes how an attacker might abuse an application feature. Unlike a normal use case, which explains what a legitimate user wants to accomplish, a misuse case focuses on an attacker's objective.</span></p><p><span>I identified three potential misuse cases in Excalidraw:</span></p><ol start="1"><li><p><strong><span>Unauthorized Collaboration Access:</span></strong><span> An attacker attempts to access or modify another user's collaborative drawing.</span></p></li><li><p><strong><span>Malicious Mermaid Diagram Input:</span></strong><span> An attacker supplies malicious or excessively large diagram syntax that could affect the editor.</span></p></li><li><p><strong><span>Collaboration Denial of Service:</span></strong><span> An attacker attempts to overwhelm the collaboration service with excessive requests or updates.</span></p></li></ol><h3><span>Misuse-Case Diagram</span></h3><pre><code><span>flowchart LR
+
+flowchart LR
+    User["Legitimate User"]
+    Attacker["Attacker"]
+
+    subgraph System["Excalidraw System"]
+        UC1["Join Collaborative Drawing"]
+        UC2["Import Mermaid Diagram"]
+        UC3["Edit Drawing Collaboratively"]
+
+        MC1["Unauthorized Collaboration Access"]
+        MC2["Malicious Mermaid Input"]
+        MC3["Overwhelm Collaboration Service"]
+
+        C1["Room Access Verification"]
+        C2["Diagram Input Validation"]
+        C3["Rate and Message Size Limits"]
+    end
+
+    User --> UC1
+    User --> UC2
+    User --> UC3
+
+    Attacker --> MC1
+    Attacker --> MC2
+    Attacker --> MC3
+
+    MC1 -->|threatens| UC1
+    MC2 -->|threatens| UC2
+    MC3 -->|threatens| UC3
+
+    C1 -->|mitigates| MC1
+    C2 -->|mitigates| MC2
+    C3 -->|mitigates| MC3
+
+
     User["Legitimate User"]
     Attacker["Attacker"]
 
