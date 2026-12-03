@@ -2,462 +2,636 @@
 # Final Project: Code Complete
 
 **CSCI 360: Software Architecture, Security, and Testing**  
-**Fall 2026**  
+**Semester:** Fall 2026  
+**Student:** Grant Petitt  
 **Project:** Excalidraw Version History and Rollback  
 **Repository:** https://github.com/gpetitt/excalidraw  
-**Feature Branch:** [VERIFY: branch name]  
-**Student:** Grant Petitt
+**Branch:** feat/diagram-version-history
 
 ---
 
 ## 1. Project Overview
 
-For my final project, I worked on adding a Version History and Rollback feature to Excalidraw, an open-source drawing and diagramming application.
+For my final project, I implemented a Version History and Rollback feature for Excalidraw.
 
-The purpose of this feature is to let users save different versions of their drawings, compare changes between versions, and restore earlier work.
+The purpose of this feature is to allow users to save different versions of their drawings, compare changes between versions, and restore earlier work without permanently losing newer versions.
 
-Excalidraw already has undo and redo functionality, but version history serves a different purpose. Undo and redo help users reverse recent actions, while saved versions allow users to return to important points in a drawing's development.
+Excalidraw already has undo and redo functionality, but version history serves a different purpose. Undo and redo help users reverse recent actions, while saved versions allow users to return to important points in a drawing's development even after restarting the application.
 
-The feature was designed around three main capabilities:
+The feature introduces three main capabilities:
 
-1. **Version Management:** Save, organize, and retrieve previous versions of a drawing.
-2. **Version Comparison:** Compare two snapshots and identify changes between them.
-3. **Version Restoration:** Restore an earlier snapshot without permanently deleting newer history.
+1. **Version Management:** Save, rename, delete, and retrieve previous versions of a drawing.
+2. **Version Comparison:** Visually compare two snapshots and identify changes between them.
+3. **Version Restoration:** Restore an earlier snapshot while preserving existing history.
 
-The goal was to make these capabilities part of the existing Excalidraw application rather than build a separate tool.
-
-The feature has been implemented and all listed functional acceptance criteria have been verified.
+The feature is integrated directly into the Excalidraw web application and can be accessed through Main Menu > Version History.
 
 ---
 
 ## 2. Feature Scope
 
-The assignment requires a substantial feature that satisfies five conditions.
+The final project satisfies the five required scope conditions.
 
-| Requirement | How This Project Addresses It |
+| Requirement | How the Project Satisfies It |
 |---|---|
-| Modify existing files | Version History requires integration with Excalidraw's existing UI and drawing state. |
-| Make a real architectural decision | The design evaluates snapshot storage, history management, and restoration strategies. |
-| Extend public functionality | The feature introduces user-facing version management and comparison capabilities. |
-| Test at two levels | Unit tests and a system-level user workflow verify the feature. |
-| Be substantial enough for review | The feature spans data management, persistence, comparison logic, UI integration, and restoration. |
-
-### Why This Is a Substantial Feature
-
-This project involves more than adding a button or changing a single function.
-
-Version History requires the application to preserve historical drawing states, compare complex diagram elements, manage stored data, and restore scenes safely.
-
-These responsibilities create architectural challenges involving state management, persistence, data integrity, and backward compatibility.
+| Modify existing files | Changes existing editor, application, collaboration, storage, menu, and dialog components. |
+| Make a real architectural decision | Evaluates full snapshots against incremental changes and independent history against existing undo history. |
+| Extend public functionality | Introduces a user-facing version history interface and an optional successful file-import callback in the public editor API. |
+| Test at two levels | Includes repository and comparison unit tests along with real editor workflow tests. |
+| Substantial enough for review | Introduces persistence, comparison algorithms, UI components, restoration logic, security controls, and editor integration. |
 
 ### Feature Origin
 
-The feature was selected as an improvement to Excalidraw for this final project.
+I selected this feature because I wanted to introduce a version control concept into Excalidraw.
 
-The motivation was to give users more control over the development of their drawings and allow them to recover previous work without relying entirely on undo and redo.
+The motivation was to give users more control over their drawings and allow them to recover previous work without depending entirely on undo and redo.
 
-No specific upstream issue or maintainer request is claimed.
+This was a student-selected feature rather than a contribution associated with a specific upstream issue.
 
 ---
 
 ## 3. Feature Requirements and Acceptance Criteria
 
-All acceptance criteria were verified following implementation of the Version History and Rollback feature.
+All listed functional acceptance criteria were verified following implementation.
 
 | ID | Acceptance Criterion | Status |
 |---|---|---|
-| AC1 | Users can create a snapshot of their current drawing. | Verified |
-| AC2 | Saved snapshots remain available after refreshing the browser. | Verified |
-| AC3 | Users can browse previously saved versions. | Verified |
-| AC4 | Users can name or rename saved versions. | Verified |
-| AC5 | Users can preview an earlier version without changing the active drawing. | Verified |
-| AC6 | Users can compare two saved versions. | Verified |
-| AC7 | Added, removed, moved, and modified elements are identified. | Verified |
-| AC8 | Users can see a visual representation of the differences. | Verified |
-| AC9 | Users can restore an earlier version. | Verified |
-| AC10 | Restoring an earlier version preserves later versions. | Verified |
-| AC11 | Existing Excalidraw functionality continues to work. | Verified |
-| AC12 | Unit tests and system-level tests pass. | Verified |
+| AC1 | Users can create snapshots of their drawings. | PASS |
+| AC2 | Snapshots persist after refreshing the browser. | PASS |
+| AC3 | Users can browse previously saved versions. | PASS |
+| AC4 | Users can name and rename versions. | PASS |
+| AC5 | Users can delete selected versions. | PASS |
+| AC6 | Users can preview historical versions without modifying the active drawing. | PASS |
+| AC7 | Users can compare two saved versions. | PASS |
+| AC8 | Added, removed, moved, and modified elements are detected. | PASS |
+| AC9 | Visual differences are displayed correctly. | PASS |
+| AC10 | Users can restore previous versions. | PASS |
+| AC11 | Restoration preserves existing historical versions. | PASS |
+| AC12 | The outgoing drawing is saved before restoration. | PASS |
+| AC13 | Undo and redo work after restoration. | PASS |
+| AC14 | Different imported drawings maintain separate histories. | PASS |
+| AC15 | Failed storage transactions leave the active drawing unchanged. | PASS |
+| AC16 | Unit tests and system-level tests pass. | PASS |
+| AC17 | The full existing automated test suite passes. | PASS |
 
-**Acceptance Criteria Results: 12/12 Verified (100%)**
+**Acceptance Criteria Results: 17/17 Verified**
 
 ### Deliberate Exclusions
 
-The initial implementation does not attempt to recreate Git or provide a complete cloud-based version control platform.
+The feature does not attempt to recreate a complete distributed version control system.
 
-The intended project scope excludes:
+The following functionality was deliberately excluded:
 
 - Git-style branching and merging.
-- Multi-user merge conflict resolution.
-- A dedicated remote version history server.
-- Automatic synchronization between devices.
-- Replacement of Excalidraw's existing undo and redo system.
+- Automatic snapshot creation.
+- Automatic snapshot retention policies.
+- Cloud synchronization.
+- Shared collaboration history.
+- Version history export.
+- Browsing archived timelines from previously replaced drawings.
 
-These exclusions keep the project focused on diagram snapshots, comparison, and restoration.
+These exclusions keep the project focused on reliable local version management.
 
 ---
 
 ## 4. Design and Architecture
 
-The feature is organized around several responsibilities.
+The feature separates version management into several responsibilities.
 
 ### Snapshot Management
 
-Snapshot management handles creating, retrieving, organizing, and restoring saved diagram versions.
+The snapshot management component captures historical drawing states and prepares them for storage or restoration.
 
-A snapshot represents a historical state of a drawing.
+A snapshot contains information such as:
 
-Relevant information may include:
-
+- Schema version.
 - Unique snapshot identifier.
 - Diagram identifier.
 - Creation timestamp.
-- Snapshot name.
-- Diagram elements.
-- Relevant scene settings.
-- Associated files or images.
-- Data format version.
+- Optional version name.
+- Change summary.
+- Active drawing elements.
+- Drawing name and background.
+- Referenced image data.
 
-The exact stored fields depend on Excalidraw's existing scene representation.
+Deleted elements are represented by their absence from a snapshot.
 
-### Persistence
+Snapshots are independent of later drawing changes.
 
-The persistence layer is responsible for keeping saved versions available after the application closes or refreshes.
+**Implementation file:**
 
-The storage mechanism must also handle errors, invalid data, and storage limitations.
+`excalidraw-app/data/versionSnapshots.ts`
 
-**Selected persistence implementation:** [VERIFY: storage mechanism and actual source files]
+### Version History Repository
 
-### Comparison Engine
-
-The comparison engine evaluates two saved diagram states and identifies meaningful differences.
-
-Examples include:
-
-| Change Type | Description |
-|---|---|
-| Added | An element exists in the newer snapshot but not the older snapshot. |
-| Removed | An element exists in the older snapshot but not the newer snapshot. |
-| Moved | An element's position changed. |
-| Resized | An element's dimensions changed. |
-| Text modified | The content of a text element changed. |
-| Style modified | An element's appearance changed. |
-| Relationship modified | An element's connections, bindings, or grouping changed. |
-
-Stable element identifiers are a useful basis for matching elements between versions.
-
-A single element can have several types of changes at the same time.
-
-### User Interface
-
-The user interface provides access to version history and comparison operations.
+The version history repository manages saved snapshots.
 
 Its responsibilities include:
 
-- Displaying saved versions.
-- Creating snapshots.
-- Selecting versions.
-- Previewing older drawings.
-- Comparing versions.
-- Displaying change summaries.
-- Restoring historical states.
+- Retrieving historical versions.
+- Adding new versions.
+- Renaming versions.
+- Deleting versions.
+- Coordinating restoration.
+- Preventing duplicate identifiers.
+- Handling storage failures.
+- Preserving unsupported future-schema records.
 
-The UI should reuse existing Excalidraw components and interaction patterns wherever possible.
+The `VersionHistory` class provides operations including:
 
-### Restoration
+- `list()`
+- `get()`
+- `append()`
+- `restore()`
+- `rename()`
+- `remove()`
 
-Restoration is designed to be non-destructive.
+**Implementation file:**
 
-When a user restores an older snapshot, the system preserves the existing historical versions.
+`excalidraw-app/data/versionHistory.ts`
 
-This allows users to recover earlier work without permanently losing later changes.
+### Persistence
+
+The feature uses IndexedDB through Excalidraw's existing `idb-keyval` dependency.
+
+The database is named `excalidraw-version-history` and uses a store named `diagrams`.
+
+Each drawing timeline has its own identifier.
+
+Storage updates use transactions so that multiple browser tabs do not simply overwrite one another's history changes.
+
+The history database is opened only when needed.
+
+This approach provides persistent local storage without introducing a new backend or external service.
+
+### Comparison Engine
+
+The comparison engine identifies differences between two saved drawing states.
+
+Elements are matched using their existing stable identifiers.
+
+| Change Type | Description |
+|---|---|
+| Added | An element exists only in the newer version. |
+| Removed | An element exists only in the older version. |
+| Moved | An element's position changed. |
+| Resized | An element's dimensions changed. |
+| Text | The textual content changed. |
+| Style | Visual properties changed. |
+| Relationships | Connections, bindings, or grouping changed. |
+| Stacking | Relative element order changed. |
+| Other | Other meaningful element properties changed. |
+
+An element can belong to multiple change categories.
+
+The comparison engine also considers relevant scene settings.
+
+**Implementation file:**
+
+`excalidraw-app/data/versionComparison.ts`
+
+### User Interface
+
+The Version History interface is accessible through the application's main menu.
+
+The interface allows users to:
+
+- Save new versions.
+- Browse saved versions.
+- Rename versions.
+- Delete versions with confirmation.
+- Preview historical drawings.
+- Select two versions for comparison.
+- Inspect individual changes.
+- Restore historical versions.
+
+The interface uses existing Excalidraw dialog and rendering capabilities.
+
+**Implementation files:**
+
+- `excalidraw-app/components/VersionHistoryDialog.tsx`
+- `excalidraw-app/components/VersionHistoryDialog.scss`
+- `excalidraw-app/components/VersionPreview.tsx`
+
+### Visual Comparison
+
+The comparison interface displays two drawings side by side using a shared rendering scale.
+
+This allows users to identify differences without modifying the active drawing.
+
+| Visual Indicator | Meaning |
+|---|---|
+| Green outline | Added element |
+| Red outline | Removed element |
+| Amber outline | Modified element |
+| Dashed blue outline | Moved element |
+
+The previews retain the original drawing styles.
+
+A change selector allows users to inspect the categories associated with individual elements.
+
+Side-by-side comparison also ensures that removed elements remain visible in the older drawing.
 
 ---
 
 ## 5. Logical Architecture
 
-The following diagram shows the intended logical separation of responsibilities.
+The Version History feature extends the existing presentation, application, and persistence responsibilities of Excalidraw.
 
 ```mermaid
 flowchart TD
     User["User"]
-    UI["Version History UI"]
-    Manager["Version History Manager"]
-    Storage["Snapshot Persistence"]
-    Diff["Diagram Comparison Engine"]
-    Editor["Excalidraw Editor"]
-    Restore["Restoration Logic"]
+    Menu["Application Main Menu"]
+    Dialog["Version History Dialog"]
+    Preview["Version Preview"]
+    Comparison["Comparison Engine"]
+    History["VersionHistory Repository"]
+    Snapshots["Snapshot Management"]
+    Database["IndexedDB"]
+    Editor["Excalidraw Editor API"]
+    Autosave["Existing Autosave"]
 
-    User --> UI
-    UI --> Manager
-    Manager --> Storage
-    Manager --> Diff
-    Manager --> Restore
-    Restore --> Editor
-    Editor --> Manager
-    Diff --> UI
+    User --> Menu
+    Menu --> Dialog
+    Dialog --> Preview
+    Dialog --> Comparison
+    Dialog --> History
+    History --> Snapshots
+    History --> Database
+    Snapshots --> Editor
+    Editor --> Autosave
 ```
 
-The Version History UI handles user interaction.
+### Presentation Layer
 
-The Version History Manager coordinates operations such as saving, retrieving, and selecting versions.
+The presentation layer contains the main menu, Version History dialog, and historical drawing previews.
 
-Snapshot Persistence stores historical states.
+It handles user interactions and displays the results of version operations.
 
-The Comparison Engine identifies differences between snapshots.
+### Application Layer
 
-Restoration Logic applies a selected historical state to the active editor.
+The application layer coordinates version creation, retrieval, comparison, and restoration.
 
-This separation is intended to reduce coupling between storage, comparison, and UI responsibilities.
+The snapshot management and history components interact with existing editor APIs.
 
-**Implementation note:** The diagram represents logical responsibilities rather than verified source-code class or module names.
+### Persistence Layer
 
-### Placement in Existing Excalidraw Architecture
+The persistence layer stores historical versions using IndexedDB.
 
-The feature connects to existing Excalidraw responsibilities:
+It is separated from the comparison and rendering logic.
 
-1. **Presentation layer:** Menus, dialogs, and editor controls.
-2. **Application layer:** Scene state and user actions.
-3. **Domain logic:** Snapshot management and diagram comparison.
-4. **Persistence layer:** Storage and retrieval of historical drawing data.
+### Existing Editor Integration
 
-The most important integration points are the existing editor state and scene update mechanisms.
+The feature uses Excalidraw's existing scene update, restoration, rendering, and autosave mechanisms.
 
-### Existing Files Modified
+This avoids introducing a second independent drawing engine.
 
-| Existing File | Reason for Modification |
-|---|---|
-| [VERIFY: path 1] | [Describe the change] |
-| [VERIFY: path 2] | [Describe the change] |
-| [VERIFY: path 3] | [Describe the change] |
+### Architecture Documentation
 
-### New Files Created
-
-| New File | Responsibility |
-|---|---|
-| [VERIFY: path 1] | [Describe responsibility] |
-| [VERIFY: path 2] | [Describe responsibility] |
-| [VERIFY: path 3] | [Describe responsibility] |
-
-### Coupling Considerations
-
-The main coupling concern is how the new feature interacts with Excalidraw's existing drawing state.
-
-The implementation should avoid directly changing unrelated editor internals.
-
-Comparison logic should operate on diagram data independently of the UI wherever possible.
-
-Persistence should be separated from rendering so that storage changes do not require rewriting the comparison interface.
+[View DESIGN.md](https://github.com/gpetitt/excalidraw/blob/feat/diagram-version-history/docs/DESIGN.md)
 
 ---
 
 ## 6. Architectural Alternatives and Decisions
 
-The design required several decisions involving real tradeoffs.
-
 ### Decision 1: Full Snapshots vs. Incremental Changes
 
 #### Approach A: Full Snapshots
 
-Each version stores the drawing state at a particular point in time.
+Store an independent copy of the drawing at each saved version.
 
 Advantages:
 
-- Simpler restoration.
-- Easier to reason about.
-- Versions are less dependent on one another.
-- Easier to test.
+- Straightforward restoration.
+- Independent historical versions.
+- Simpler deletion of individual versions.
+- Easier testing.
+- Reduced reconstruction complexity.
 
 Disadvantages:
 
-- Higher storage usage.
-- Potential duplication of diagram data.
+- Increased storage requirements.
+- Potential duplication of image data.
 
 #### Approach B: Incremental Changes
 
-Each version stores only changes made since an earlier version.
+Store only the differences between versions.
 
 Advantages:
 
 - Potentially lower storage usage.
-- Efficient for small edits.
+- Less duplication for small drawing changes.
 
 Disadvantages:
 
 - More complicated reconstruction.
-- Greater dependency between versions.
-- More difficult corruption recovery.
-- More complicated testing.
+- Dependencies between historical versions.
+- Additional migration and compaction logic.
+- More complicated version deletion.
 
-**Preferred design:** Full snapshots.
+**Selected Approach:** Full snapshots.
 
-Full snapshots were preferred during planning because they make restoration easier to implement and reduce the dependencies between historical versions.
+Incremental changes were rejected because they introduce additional dependencies and reconstruction complexity.
 
-Incremental changes would introduce additional complexity because the system would need to reconstruct a drawing from multiple previous changes.
+Full snapshots allow each version to remain independently recoverable.
 
-For the initial implementation, reliability and simplicity were considered more important than minimizing storage usage.
+The tradeoff is increased storage usage, particularly for drawings containing large images.
 
-**Actual implementation:** [VERIFY against docs/DESIGN.md]
+---
 
-### Decision 2: Existing Undo/Redo vs. Independent Version History
+### Decision 2: Existing Undo History vs. Independent Version History
 
-#### Approach A: Reuse Undo/Redo
+#### Approach A: Reuse Existing Undo History
 
-This could reduce duplicated state-management logic.
+Use the existing undo and redo system as the foundation for persistent versions.
 
-However, undo/redo history is intended for recent editing operations and may not provide the persistence and historical management required for named versions.
+Advantages:
+
+- Potential reuse of existing functionality.
+- Less initial infrastructure.
+
+Disadvantages:
+
+- Existing history is designed around editing operations.
+- Undo history includes temporary changes and selection information.
+- Named persistent versions have different requirements.
 
 #### Approach B: Independent Version History
 
-This separates long-term snapshots from short-term editing history.
+Maintain a separate repository for durable drawing checkpoints.
 
 Advantages:
 
+- Independent version management.
+- Persistent named versions.
 - Clear separation of responsibilities.
-- Independent snapshot retention.
-- Easier to support named versions.
-- Reduced dependence on undo stack behavior.
+- Reduced interference with normal editing history.
 
 Disadvantages:
 
-- Additional storage and management logic.
-- More integration work.
+- Additional persistence and management logic.
 
-**Preferred design:** Independent Version History.
+**Selected Approach:** Independent version history.
 
-The reasoning behind this approach is that undo and redo solve a different problem than persistent version management.
+The existing undo history was rejected as the primary storage mechanism because its purpose is different from long-term checkpoint management.
 
-Keeping these responsibilities separate reduces the risk of interfering with normal drawing operations.
+The implementation still uses the existing undo and redo system when applying a restoration.
 
-**Actual implementation:** [VERIFY against docs/DESIGN.md]
+---
 
-### Decision 3: Destructive vs. Non-Destructive Restoration
+### Decision 3: IndexedDB vs. LocalStorage
+
+#### Approach A: LocalStorage
+
+Store serialized snapshots using the browser's LocalStorage API.
+
+Advantages:
+
+- Simple implementation.
+- Familiar browser API.
+
+Disadvantages:
+
+- Relatively limited storage capacity.
+- Synchronous operations.
+- Poor fit for large image-heavy drawings.
+
+#### Approach B: IndexedDB
+
+Store snapshots using an asynchronous browser database.
+
+Advantages:
+
+- Better suited to larger structured data.
+- Supports transactional updates.
+- Reuses the existing idb-keyval dependency.
+- Does not require a backend.
+
+Disadvantages:
+
+- More complicated storage operations.
+- Still subject to browser storage limits.
+
+**Selected Approach:** IndexedDB.
+
+LocalStorage was rejected because full snapshots can contain substantial amounts of drawing and image data.
+
+IndexedDB is more appropriate for this type of persistence.
+
+---
+
+### Decision 4: Destructive vs. Non-Destructive Restoration
 
 #### Approach A: Destructive Restoration
 
-Replace the current drawing with the older state and discard newer versions.
+Restore an earlier version and remove the newer history.
 
-This is simpler, but it risks losing later work.
+Advantages:
+
+- Simpler history management.
+
+Disadvantages:
+
+- Users could permanently lose newer work.
+- Incorrect restoration decisions could cause data loss.
 
 #### Approach B: Non-Destructive Restoration
 
-Restore the selected snapshot while preserving the existing history.
-
-This allows users to return to an older version without permanently losing newer versions.
-
-**Selected behavior:** Non-destructive restoration.
-
-Destructive restoration was rejected because the purpose of Version History is to protect previous work.
-
-Deleting later versions during restoration would introduce another way for users to accidentally lose information.
-
-Preserving history makes restoration safer and allows users to recover from an incorrect restoration decision.
-
-### Decision 4: Manual vs. Automatic Snapshots
-
-#### Approach A: Manual Snapshots
-
-Users explicitly choose when to save a version.
+Restore an earlier version while preserving the existing history.
 
 Advantages:
 
-- Users control which versions are important.
-- Fewer unnecessary snapshots.
-- More predictable storage usage.
-- Easier to organize meaningful changes.
+- Later versions remain recoverable.
+- The outgoing drawing is preserved.
+- Users can reverse an incorrect restoration decision.
 
 Disadvantages:
 
-- Users may forget to save a version.
-- Recent unsaved changes may not be represented in history.
+- Additional snapshots consume more storage.
+- Restoration requires coordinated storage operations.
 
-#### Approach B: Automatic Snapshots
+**Selected Approach:** Non-destructive restoration.
 
-The application automatically creates versions based on time intervals or drawing activity.
-
-Advantages:
-
-- Less effort required from users.
-- More frequent recovery points.
-- Reduced dependence on users remembering to save.
-
-Disadvantages:
-
-- Increased storage usage.
-- Potentially excessive history entries.
-- Additional timing and state-management complexity.
-
-Manual snapshot creation was prioritized as a core requirement because it provides a predictable starting point for version management.
-
-**Actual automatic snapshot behavior:** [VERIFY]
-
-### Design Revisions During Implementation
-
-[Describe any architectural decisions that changed during implementation and what was learned from those changes.]
+Destructive restoration was rejected because the purpose of the feature is to protect user work.
 
 ---
 
-## 7. GRASP Principles and Design Patterns
+### Decision 5: Overlay vs. Side-by-Side Comparison
+
+#### Approach A: Overlay Comparison
+
+Render historical drawings on top of one another.
+
+Advantages:
+
+- Direct comparison of element positions.
+- Compact presentation.
+
+Disadvantages:
+
+- Overlapping elements may obscure differences.
+- Removed elements may be difficult to distinguish.
+- Complex diagrams can become visually confusing.
+
+#### Approach B: Side-by-Side Comparison
+
+Display each version separately using the same scale.
+
+Advantages:
+
+- Both drawing states remain visible.
+- Removed elements can be inspected.
+- Existing canvas rendering can be reused.
+
+Disadvantages:
+
+- Requires more screen space.
+
+**Selected Approach:** Side-by-side comparison.
+
+The selected design makes differences easier to inspect without applying historical drawing states to the active editor.
+
+---
+
+### Decision 6: Manual vs. Automatic Snapshots
+
+Manual snapshots allow users to decide which points in a drawing's development are important.
+
+Automatic snapshots could provide additional recovery opportunities, but would also increase storage usage and introduce timing and retention complexity.
+
+**Selected Approach:** Manual snapshot creation.
+
+Automatic checkpoints were deliberately excluded from the initial implementation.
+
+---
+
+## 7. Restoration Workflow
+
+Restoration is one of the most important operations because it changes the active drawing.
+
+The implementation uses a non-destructive restoration process.
+
+1. The user selects a historical version.
+2. The user confirms the restoration.
+3. The system prepares and validates the historical scene.
+4. The current drawing is captured.
+5. A backup version named Before restore is created.
+6. A new version representing the restored scene is created.
+7. Both entries are written in a single storage transaction.
+8. The active drawing is checked for unexpected changes.
+9. The historical scene is applied through the existing editor API.
+10. The existing autosave mechanism persists the restored drawing.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Dialog as History Dialog
+    participant History as VersionHistory
+    participant Storage as IndexedDB
+    participant Editor as Excalidraw Editor
+
+    User->>Dialog: Select version and confirm restore
+    Dialog->>History: restore()
+    History->>Editor: Capture current scene
+    Editor-->>History: Current drawing
+    History->>History: Prepare backup and restored snapshots
+    History->>Storage: Save both snapshots
+
+    alt Storage succeeds
+        Storage-->>History: Transaction complete
+        History->>Editor: Verify active drawing
+        History->>Editor: Apply restored scene
+        Editor-->>History: Scene updated
+        History-->>Dialog: Restoration complete
+        Dialog-->>User: Show updated history
+    else Storage fails
+        Storage-->>History: Storage error
+        History-->>Dialog: Report error
+        Dialog-->>User: Original drawing remains unchanged
+    end
+```
+
+If the storage operation fails, the active drawing is not replaced.
+
+If the editor fails after the historical records are saved, the outgoing backup remains available for recovery.
+
+### Example
+
+Before restoration:
+
+- Version 1: Initial drawing.
+- Version 2: Modified drawing.
+
+After restoring Version 1:
+
+- Version 1: Initial drawing.
+- Version 2: Modified drawing.
+- Before restore: Backup of the outgoing drawing.
+- Restored version: New checkpoint representing the restored state.
+
+The original versions remain accessible.
+
+---
+
+## 8. GRASP Principles and Design Patterns
 
 ### High Cohesion
 
-Each component should have a focused responsibility.
+The feature separates comparison, persistence, snapshot preparation, and presentation.
 
-For example, comparison logic should determine differences between snapshots rather than manage UI rendering or browser storage.
+The comparison engine focuses on identifying differences rather than managing the interface or database.
 
-This makes individual components easier to understand and maintain.
+This gives each component a more focused responsibility.
 
 ### Low Coupling
 
-The comparison engine should not depend directly on UI components.
+The comparison engine operates independently of the editor's undo system.
 
-Separating storage, comparison, and presentation makes the system easier to modify and test.
+The history repository communicates with storage through a defined interface.
 
-A change to the history interface should not require rewriting the comparison algorithm.
+This reduces dependencies between the user interface, comparison logic, and persistence implementation.
 
 ### Information Expert
 
-Components should perform operations using the information they are responsible for managing.
+The snapshot management component handles scene capture and validation because it has the information needed to perform those operations.
 
-For example, snapshot management is a natural location for operations involving saved versions.
-
-The comparison engine is responsible for determining differences because it receives the information necessary to compare two diagram states.
+The comparison engine handles change classification because it receives both drawing states.
 
 ### Controller
 
-A history management layer can coordinate user requests without placing all application logic inside UI event handlers.
+The Version History dialog acts as a controller for user requests.
 
-For example, a restoration request may involve retrieving a snapshot, preserving existing history, and updating the active drawing.
-
-A controller helps coordinate these responsibilities.
+It coordinates operations such as saving, comparing, deleting, and restoring versions without requiring the main editor to manage the entire workflow.
 
 ### Protected Variations
 
-A storage abstraction can reduce the impact of future changes to the persistence mechanism.
+The `HistoryStorage` interface separates storage operations from the `VersionHistory` class.
 
-If the application later changes how snapshots are stored, the comparison logic and user interface should require minimal modification.
+The repository depends on defined read and update operations rather than requiring every component to interact directly with IndexedDB.
+
+This reduces the impact of future storage changes.
 
 ### Pure Fabrication
 
-A dedicated comparison service may be appropriate because diagram comparison is a separate technical responsibility that does not naturally belong to a visual element.
+The comparison engine is a dedicated technical component.
 
-Separating this logic avoids giving existing diagram elements unnecessary responsibilities.
+Diagram elements do not need to be responsible for comparing themselves against entire historical drawings.
+
+Creating a separate comparison component improves organization and testability.
 
 ### Design Patterns
 
-The proposed architecture reflects several common design patterns and architectural approaches.
-
 | Pattern | Application |
 |---|---|
-| Repository | Separates snapshot storage and retrieval from other application responsibilities. |
-| Memento | Represents the historical state of a drawing so it can be restored later. |
-| Separation of Concerns | Keeps comparison, persistence, presentation, and restoration responsibilities separate. |
+| Repository | VersionHistory manages access to historical snapshots. |
+| Adapter | HistoryStorage provides a defined interface to the persistence mechanism. |
+| Memento | Saved snapshots represent historical drawing states that can be restored. |
 
-These patterns describe the intended architecture. Their exact implementation should be confirmed against the completed source code.
+The implementation follows Excalidraw's existing TypeScript and React architecture rather than introducing unnecessary class hierarchies.
 
 ---
 
-## 8. Security Analysis
+## 9. Security Analysis
 
 Version History introduces additional stored data and operations that affect the active drawing.
 
@@ -465,226 +639,338 @@ Version History introduces additional stored data and operations that affect the
 
 Important assets include:
 
-- Current diagram contents.
-- Historical snapshots.
-- Embedded image or file data.
+- Current drawing contents.
+- Historical drawing snapshots.
+- Embedded image data.
+- Diagram identifiers.
 - Snapshot metadata.
-- Integrity of the drawing state.
+- Integrity of the active drawing.
 
 ### Entry Points
 
-Potential entry points include:
+The feature introduces several operations that interact with stored data:
 
 - Creating snapshots.
-- Loading saved versions.
-- Importing diagram data.
-- Selecting a version for restoration.
-- Deleting saved history.
+- Retrieving saved versions.
+- Comparing historical scenes.
+- Restoring historical scenes.
+- Renaming versions.
+- Deleting versions.
 
 ### Trust Boundaries
 
-The application may need to load historical data from browser storage into the active editor.
+Stored snapshot data must be validated before being used to restore an active drawing.
 
-Persisted or imported data should not automatically be treated as valid.
+Historical data could be malformed, corrupted, or incompatible with the current application.
 
 ```mermaid
 flowchart TD
     User["User"]
-    UI["Version History Interface"]
+    Dialog["Version History Dialog"]
 
-    subgraph App["Application Trust Boundary"]
-        Manager["History Management"]
+    subgraph Application["Application Boundary"]
+        History["Version History Repository"]
         Validation["Snapshot Validation"]
+        Repair["Existing Scene Repair"]
         Editor["Active Drawing"]
     end
 
-    subgraph Storage["Persistence Boundary"]
-        Snapshots["Stored Snapshots"]
+    subgraph Browser["Browser Storage Boundary"]
+        Database["IndexedDB Snapshots"]
     end
 
-    User --> UI
-    UI --> Manager
-    Manager --> Snapshots
-    Snapshots --> Validation
-    Validation --> Editor
+    User --> Dialog
+    Dialog --> History
+    History --> Database
+    Database --> Validation
+    Validation --> Repair
+    Repair --> Editor
 ```
 
-The primary trust boundary exists between stored snapshot data and the application that loads and restores it.
+### STRIDE Analysis
 
-Validation is important because historical data may be malformed, corrupted, or incompatible with the current application.
-
-This diagram represents the intended security model.
-
-### STRIDE Considerations
-
-| Threat | Potential Risk | Intended Countermeasure |
+| Threat | Potential Risk | Countermeasure |
 |---|---|---|
-| Spoofing | Confusion about which drawing a version belongs to | Associate versions with a defined diagram identity |
-| Tampering | Corrupted or modified snapshot data | Validate stored data before loading |
-| Repudiation | Unclear history of restoration actions | Preserve timestamps and restoration records |
-| Information Disclosure | Historical versions expose previously removed content | Keep access consistent with existing application storage boundaries |
-| Denial of Service | Large histories consume excessive storage | Handle storage failures and consider retention limits |
-| Elevation of Privilege | Unsafe interpretation of imported data | Use existing trusted scene-loading mechanisms and avoid executing stored content |
+| Spoofing | A snapshot is associated with the wrong drawing. | Separate drawing identifiers and validation of snapshot ownership. |
+| Tampering | Stored snapshot records are corrupted or modified. | Validate schemas, identifiers, element structures, and relevant scene data. |
+| Repudiation | Users cannot determine when a restoration occurred. | Maintain timestamps and restoration descriptions. |
+| Information Disclosure | Historical versions expose previously removed drawing content. | Keep history within the local browser and exclude it from cloud synchronization and exports. |
+| Denial of Service | Large snapshots exhaust available storage. | Handle failed storage operations and allow users to delete individual versions. |
+| Elevation of Privilege | Historical embedded content becomes active during restoration. | Disable generated iframe content and remove external embed sources during restoration. |
 
-These are identified risks and proposed controls. Functional testing has been verified, but the presence of each individual security control should be confirmed through source-code review.
+Timestamps provide useful history information but are not a tamper-proof audit log.
 
-### Security Impact
+### Embedded Content Security
 
-The main security concern is preserving the integrity and confidentiality of saved diagram data.
+Historical previews are rendered using canvas rather than inserting saved HTML into the page.
 
-Version History should not bypass Excalidraw's existing data validation or introduce unnecessary external services.
+Historical preview links are not interactive.
 
-Historical snapshots may contain information that users previously removed from their active drawings.
+During restoration, generated iframe content is disabled and external embed sources are removed.
 
-Users should understand that deleting something from the active drawing does not necessarily remove it from saved versions.
+Ordinary drawing links continue to use Excalidraw's existing link handling.
+
+### Image Data Integrity
+
+Historical snapshots preserve referenced image data.
+
+If a historical image identifier conflicts with a different image in the active drawing, restoration assigns a new identifier to the historical image.
+
+This prevents the historical image from overwriting image data required by the current drawing or undo history.
+
+### Storage Failure Protection
+
+The outgoing drawing and restored checkpoint are saved together before the active drawing is replaced.
+
+A failed storage transaction leaves the active drawing unchanged.
+
+This reduces the risk of losing work when the browser cannot save additional history.
+
+### Remaining Security Limitations
+
+Historical versions remain in local browser storage.
+
+They are not protected by a separate version history authentication system.
+
+A user who deletes an element from the current drawing should understand that the element may still exist in a historical snapshot.
+
+Archived timelines may also remain in browser storage after another drawing replaces the current drawing.
 
 ---
 
-## 9. Backward Compatibility
+## 10. Backward Compatibility
 
-The feature is intended to extend Excalidraw without changing the normal drawing workflow for users who do not use Version History.
+The feature is additive and preserves the existing Excalidraw file format.
 
-Important compatibility concerns include:
+Users who do not use Version History can continue using the normal drawing workflow.
 
-- Existing diagrams should continue opening normally.
-- Existing drawing elements should remain valid.
-- Existing undo and redo behavior should remain functional.
-- Existing export and import functionality should not break.
-- Old drawings should not require historical snapshots to work.
-- Stored history should handle changes to scene data formats.
+### Compatibility Decisions
+
+- Existing drawing files do not require version history metadata.
+- The public file-import callback is optional.
+- Existing editor consumers do not need to implement the new callback.
+- Normal scene autosave remains responsible for saving the active drawing.
+- Existing undo and redo mechanisms are reused for restoration.
+- Version history is excluded from scene exports.
+- Version history is excluded from collaboration and cloud synchronization.
+- Unsupported future snapshot schemas are preserved during repository mutations.
+
+### Drawing Identity
+
+The web application maintains a local drawing timeline identifier.
+
+Opening another file, dropping a new scene, or accepting a replacement drawing creates a separate timeline.
+
+Retaining a collaborative drawing after a collaboration session also creates a separate local timeline.
+
+Clearing the canvas is treated as an edit within the current drawing rather than creating a new timeline.
+
+This prevents unrelated drawings from sharing historical versions.
 
 ### Compatibility Verification
 
-| Existing Functionality | Status |
+| Functionality | Status |
 |---|---|
-| Drawing creation | Verified |
-| Element editing | Verified |
-| Element deletion | Verified |
-| Undo and redo | Verified |
-| Existing diagram loading | Verified |
-| Existing drawing persistence | Verified |
-| Normal drawing workflow | Verified |
-
-Functional testing confirmed that the Version History feature works alongside the existing drawing functionality.
-
-### Known Limitations
-
-The feature is not intended to provide a complete distributed version control system.
-
-Git-style branching, merging, remote synchronization, and collaborative conflict resolution are outside the intended scope.
-
-Additional implementation-specific limitations should be documented in `docs/PR.md`.
+| Existing drawing creation | PASS |
+| Existing element editing | PASS |
+| Undo and redo | PASS |
+| Scene restoration | PASS |
+| Existing autosave | PASS |
+| File import | PASS |
+| Separate drawing histories | PASS |
+| Full existing test suite | PASS |
 
 ---
 
-## 10. Project Rules and Conventions
+## 11. Changes to Existing Code
 
-The assignment requires following Excalidraw's existing contribution and development conventions.
+The feature required modifications to existing application and editor components.
 
-Relevant sources include:
+### Existing Files Modified
 
-- `CONTRIBUTING.md`
-- Existing repository instructions
-- Pull request templates
-- TypeScript and React conventions
-- Formatting and linting configuration
-- Existing testing patterns
-- Commit message conventions
+#### Application and Collaboration
 
-### Conventions Followed
-
-| Convention | Evidence |
+| File | Purpose |
 |---|---|
-| Worked on a dedicated feature branch | [VERIFY: branch] |
-| Followed existing naming conventions | [VERIFY: files or functions] |
-| Followed existing import and formatting rules | [VERIFY: formatter output] |
-| Reused existing UI components | [VERIFY: components] |
-| Used the existing testing framework | [VERIFY: test files] |
-| Kept commits focused | [VERIFY: git log] |
-| Checked DCO/CLA requirements | [VERIFY: finding] |
+| `excalidraw-app/App.tsx` | Integrates Version History with application state and drawing identity. |
+| `excalidraw-app/collab/Collab.tsx` | Handles timeline boundaries when retaining collaborative drawings. |
+| `excalidraw-app/components/AppMainMenu.tsx` | Adds the Version History entry point. |
 
-### Specific Project Rules
+#### Persistence
 
-The assignment requires quoting the project rules that constrained implementation.
+| File | Purpose |
+|---|---|
+| `excalidraw-app/data/LocalData.ts` | Integrates drawing identity with existing local persistence. |
+| `excalidraw-app/data/localStorage.ts` | Supports the local drawing timeline identifier. |
 
-**Rule 1:** [Insert exact short quotation from CONTRIBUTING.md or repository instructions.]
+#### Editor Integration
 
-**How it affected the implementation:** [Explain.]
+| File | Purpose |
+|---|---|
+| `packages/excalidraw/actions/actionExport.tsx` | Supports integration with successful file loading. |
+| `packages/excalidraw/actions/types.ts` | Extends relevant editor action definitions. |
+| `packages/excalidraw/components/App.tsx` | Supports editor-level integration and scene transitions. |
+| `packages/excalidraw/components/Dialog.tsx` | Supports dialog behavior required by the history interface. |
+| `packages/excalidraw/history.ts` | Supports history behavior at drawing replacement boundaries. |
+| `packages/excalidraw/index.tsx` | Integrates the optional editor callback. |
+| `packages/excalidraw/types.ts` | Extends public editor type definitions. |
 
-**Rule 2:** [Insert exact short quotation.]
+### New Files Created
 
-**How it affected the implementation:** [Explain.]
+#### Feature Logic
 
-**Rule 3:** [Insert exact short quotation, if applicable.]
+| File | Responsibility |
+|---|---|
+| `excalidraw-app/data/versionSnapshots.ts` | Snapshot capture, validation, and restoration preparation. |
+| `excalidraw-app/data/versionHistory.ts` | Persistent version management and restoration coordination. |
+| `excalidraw-app/data/versionComparison.ts` | Classification of differences between saved scenes. |
 
-**How it affected the implementation:** [Explain.]
+#### User Interface
 
-### Code Quality
+| File | Responsibility |
+|---|---|
+| `excalidraw-app/components/VersionHistoryDialog.tsx` | Version management and comparison interface. |
+| `excalidraw-app/components/VersionHistoryDialog.scss` | Styling for the history interface. |
+| `excalidraw-app/components/VersionPreview.tsx` | Historical drawing previews and visual differences. |
 
-The implementation was instructed to follow the existing Excalidraw code style rather than introduce unrelated architectural conventions.
+#### Testing
 
-The main code quality objectives were:
+| File | Responsibility |
+|---|---|
+| `excalidraw-app/tests/versionHistory.test.ts` | Repository, snapshot, and comparison tests. |
+| `excalidraw-app/tests/versionHistory.system.test.tsx` | Real editor workflow tests. |
 
-- Maintain clear separation of responsibilities.
-- Use existing utilities where appropriate.
-- Avoid unnecessary dependencies.
-- Follow existing TypeScript conventions.
-- Avoid unrelated refactoring.
-- Maintain compatibility with existing application functionality.
-- Keep the implementation understandable and testable.
+#### Documentation
+
+| File | Responsibility |
+|---|---|
+| `docs/DESIGN.md` | Architectural decisions and rejected alternatives. |
+| `docs/PR.md` | Pull request description and validation evidence. |
+| `docs/Final-Project-Code-Complete.md` | Final project implementation summary. |
+
+### Important Changes to Existing Code
+
+#### Change 1: Editor Import Integration
+
+The editor was extended with an optional successful file-import callback.
+
+This allows the application to recognize when another drawing replaces the current drawing and create a separate history timeline.
+
+The change introduces a new integration point without requiring existing editor consumers to change their implementations.
+
+#### Change 2: Existing Autosave Integration
+
+The drawing timeline identifier follows the existing local persistence and synchronization mechanisms.
+
+This allows historical versions to remain associated with the correct drawing after refreshing the browser.
+
+Reusing existing autosave responsibilities avoids creating a separate persistence system for the active drawing.
+
+#### Change 3: Undo and Redo Integration
+
+Restoration uses the existing editor change tracking mechanisms.
+
+Historical elements receive appropriate revisions so that the editor recognizes restoration as a meaningful change.
+
+This allows users to undo and redo restoration operations.
+
+### Overall Architectural Impact
+
+The feature adds new responsibilities without replacing the existing drawing engine.
+
+The main application and editor require integration changes, but most of the new feature logic is located in dedicated files.
+
+This improves cohesion and limits the amount of version management logic placed inside existing editor components.
 
 ---
 
-## 11. Implementation and Testing
+## 12. Project Rules and Conventions
 
-The Version History feature was tested at both the unit and system levels.
+The repository's CONTRIBUTING.md directs contributors to the official Excalidraw contribution documentation.
 
-Testing focused on the accuracy of saved snapshots, comparison results, persistence, restoration, and compatibility with existing functionality.
+The file states:
 
-All listed test cases were verified following implementation.
+> Head over to the docs
 
-### Unit Testing
+### Contribution Resources
 
-| Test Case | Expected Result | Status |
-|---|---|---|
-| Snapshot creation | A snapshot correctly preserves the current drawing. | PASS |
-| Snapshot retrieval | The correct historical snapshot is retrieved. | PASS |
-| Snapshot renaming | The snapshot name updates correctly. | PASS |
-| Snapshot deletion | The selected snapshot is removed. | PASS |
-| Snapshot persistence | Saved versions remain available after refreshing. | PASS |
-| Added element detection | Newly created elements are identified. | PASS |
-| Removed element detection | Deleted elements are identified. | PASS |
-| Movement detection | Changes to element positions are identified. | PASS |
-| Resize detection | Changes to element dimensions are identified. | PASS |
-| Text modification | Changes to text content are identified. | PASS |
-| Style modification | Changes to visual properties are identified. | PASS |
-| Relationship modification | Changes to element relationships are identified. | PASS |
-| Identical snapshots | No meaningful differences are reported. | PASS |
-| Empty diagrams | Empty drawing states are handled correctly. | PASS |
-| Multiple changes | Multiple changes are classified correctly. | PASS |
-| Restoration | The selected historical drawing is restored. | PASS |
-| History preservation | Restoration does not destroy later versions. | PASS |
-| Invalid stored data | Invalid data is handled appropriately. | PASS |
+- [Repository CONTRIBUTING.md](https://github.com/gpetitt/excalidraw/blob/feat/diagram-version-history/CONTRIBUTING.md)
+- [Official Excalidraw Contribution Guide](https://docs.excalidraw.com/docs/introduction/contributing)
 
-### System-Level Testing
+### Project Conventions Followed
 
-The complete Version History workflow was verified through the application.
+| Convention | Implementation |
+|---|---|
+| Dedicated feature branch | feat/diagram-version-history |
+| TypeScript | Feature logic and UI components use TypeScript. |
+| React components | History interface follows the existing React architecture. |
+| Existing persistence dependency | Reuses idb-keyval. |
+| Existing editor APIs | Reuses scene update and restoration mechanisms. |
+| Existing rendering | Reuses canvas export and rendering capabilities. |
+| Existing testing framework | Uses the repository's Vitest test configuration. |
+| Existing lint configuration | Uses yarn.cmd test:code. |
+| Existing type checking | Uses yarn.cmd test:typecheck. |
+| Existing build configuration | Uses yarn.cmd build:app. |
+| Formatting | Uses the repository's Prettier configuration. |
 
-| Step | User Action | Status |
-|---|---|---|
-| 1 | Open Excalidraw. | PASS |
-| 2 | Create an initial drawing. | PASS |
-| 3 | Save the drawing as Version 1. | PASS |
-| 4 | Modify several diagram elements. | PASS |
-| 5 | Save the modified drawing as Version 2. | PASS |
-| 6 | Open the Version History interface. | PASS |
-| 7 | Compare Version 1 and Version 2. | PASS |
-| 8 | Verify that changes are correctly identified. | PASS |
-| 9 | Preview Version 1. | PASS |
-| 10 | Restore Version 1. | PASS |
-| 11 | Verify that the restored drawing is correct. | PASS |
-| 12 | Verify that Version 2 remains available. | PASS |
-| 13 | Refresh the application and verify persistence. | PASS |
+### Feature Branch
+
+`feat/diagram-version-history`
+
+The implementation was developed on a separate feature branch rather than directly on the main branch.
+
+### Implementation Commits
+
+| Commit | Description |
+|---|---|
+| `0b201039f` | Snapshot infrastructure, architectural design, and comparison logic. |
+| `7691f1080` | Editor integration and visual history interface. |
+| `40fed998c` | Repository and editor workflow tests. |
+| `7a83cfcdb` | Restoration failure recovery and scene settings validation. |
+| `74f32a4bc` | Keyboard and clipboard isolation inside Version History. |
+
+[View Feature Branch](https://github.com/gpetitt/excalidraw/tree/feat/diagram-version-history)
+
+---
+
+## 13. Implementation and Testing
+
+The feature was tested at the unit, integration, and system levels.
+
+Testing focused on snapshot management, comparison accuracy, persistence, restoration, and compatibility with existing editor behavior.
+
+### Unit and Repository Tests
+
+**Test file:**
+
+`excalidraw-app/tests/versionHistory.test.ts`
+
+The tests cover version management and comparison responsibilities.
+
+| Tested Functionality | Status |
+|---|---|
+| Snapshot management | PASS |
+| Repository persistence | PASS |
+| Snapshot mutations | PASS |
+| Comparison categories | PASS |
+| Comparison metadata | PASS |
+| Drawing identity isolation | PASS |
+| Failed restoration storage transaction | PASS |
+| Historical image identifier collision | PASS |
+
+**Repository and comparison tests passed: 8**
+
+### System-Level Tests
+
+**Test file:**
+
+`excalidraw-app/tests/versionHistory.system.test.tsx`
+
+The system tests exercise Version History through the actual editor.
+
+The workflows verify restoration, undo and redo, persistence, and drawing isolation following file import.
+
+**Editor workflow tests passed: 2**
 
 ### System-Level Test Workflow
 
@@ -698,528 +984,668 @@ flowchart TD
     F["Compare Versions"]
     G["Verify Differences"]
     H["Restore Version 1"]
-    I["Verify Restored Drawing"]
-    J["Verify Version 2 Still Exists"]
-    K["Refresh Application"]
-    L["Verify Persistent History"]
+    I["Verify Restored Scene"]
+    J["Verify Existing History"]
+    K["Undo and Redo"]
+    L["Refresh Application"]
+    M["Verify Persistence"]
 
     A --> B --> C --> D
     D --> E --> F --> G
     G --> H --> I --> J
-    J --> K --> L
+    J --> K --> L --> M
 ```
 
-### Regression Testing
+### Feature Test Command
 
-Existing Excalidraw functionality was also checked to ensure that the new feature did not introduce regressions in the tested workflows.
+```powershell
+yarn.cmd test:app run excalidraw-app/tests/versionHistory.test.ts excalidraw-app/tests/versionHistory.system.test.tsx
+```
 
-| Functionality | Status |
+### Feature Test Results
+
+| Category | Result |
 |---|---|
-| Drawing creation | PASS |
-| Element editing | PASS |
-| Element deletion | PASS |
-| Undo and redo | PASS |
-| Existing diagram loading | PASS |
-| Diagram persistence | PASS |
-| Version History integration | PASS |
+| Repository and comparison tests | 8 passed |
+| Editor workflow tests | 2 passed |
+| Total feature tests | 10 passed |
+| Overall result | PASS |
 
-### Testing Summary
+### Full Existing Test Suite
 
-| Testing Category | Result |
+The full application test suite was executed to check for regressions.
+
+```powershell
+yarn.cmd test:app run --maxWorkers=4 --minWorkers=1 --silent
+```
+
+### Full Suite Results
+
+| Category | Result |
 |---|---|
-| Unit testing | PASS |
-| System-level testing | PASS |
-| Regression testing | PASS |
-| Acceptance criteria verification | PASS |
+| Test files passed | 131 |
+| Tests passed | 1,943 |
+| Tests failed | 0 |
+| Tests skipped | 47 |
+| Todo tests | 1 |
+| Overall result | PASS |
 
-All listed test cases were verified successfully.
+All 131 test files passed.
 
-### Automated Test Output
+The skipped and todo tests are reported separately and are not counted as passing tests.
 
-The exact automated test commands, test counts, and terminal output should be included as supporting evidence from the local development environment.
+### TypeScript Validation
 
-**Unit test command and output:**
-
-```text
-[Insert actual terminal output]
+```powershell
+yarn.cmd test:typecheck
 ```
 
-**System-level test command and output:**
+**Result:** PASS
 
-```text
-[Insert actual terminal output]
+### ESLint Validation
+
+```powershell
+yarn.cmd test:code
 ```
 
-**Full existing test suite command and output:**
+**Result:** PASS
 
-```text
-[Insert actual terminal output]
+The repository's configured warning limit was satisfied.
+
+### Formatting Validation
+
+```powershell
+node_modules/.bin/prettier.cmd --check docs/DESIGN.md docs/PR.md docs/Final-Project-Code-Complete.md
 ```
 
-### Lint, Formatting, Type Checking, and Build
+**Result:** PASS
 
-| Check | Command | Actual Result |
-|---|---|---|
-| Lint | [VERIFY] | [VERIFY] |
-| Formatting | [VERIFY] | [VERIFY] |
-| Type checking | [VERIFY] | [VERIFY] |
-| Production build | [VERIFY] | [VERIFY] |
+The new TypeScript and SCSS files also passed their scoped formatting checks.
 
-### Testing Conclusion
+### Production Build
 
-Testing verified that the Version History feature performs its intended operations correctly.
+```powershell
+yarn.cmd build:app
+```
 
-Users can create snapshots, compare drawing states, and restore earlier versions while preserving their existing history.
+**Result:** PASS
 
-The verified behavior also demonstrates that the feature integrates with the tested existing Excalidraw functionality without disrupting the normal drawing workflow.
+The production build successfully generated the web application and service worker.
+
+The build reported non-blocking warnings involving:
+
+- Assistant font URLs.
+- Large generated chunks.
+- Outdated Browserslist data.
+
+These warnings did not prevent the build from completing.
+
+### Git Diff Validation
+
+```powershell
+git diff --check 9734ee4e2..HEAD
+```
+
+**Result:** PASS
+
+### Overall Validation Summary
+
+| Validation | Result |
+|---|---|
+| Feature tests | 10 passed |
+| Full test suite | 1,943 passed |
+| Test files | 131 passed |
+| TypeScript | PASS |
+| ESLint | PASS |
+| Scoped Prettier checks | PASS |
+| Production build | PASS |
+| Git diff check | PASS |
+
+### Detailed Testing Documentation
+
+[View PR.md](https://github.com/gpetitt/excalidraw/blob/feat/diagram-version-history/docs/PR.md)
 
 ---
 
-## 12. Changes to Existing Code
+## 14. Browser and Functional Testing
 
-One of the assignment's main requirements is explaining why existing code had to change.
+The production application was also tested using Headless Chrome.
 
-The Version History feature must interact with the current Excalidraw editor and drawing state.
+### Production Preview Command
 
-The most important existing-code changes should be documented below.
+```powershell
+yarn.cmd --cwd excalidraw-app vite preview --host 127.0.0.1 --port 4173 --strictPort
+```
 
-### Change 1
+### Browser Test Results
 
-**File:** [VERIFY]
+| Test Case | Status |
+|---|---|
+| Create and save two drawing versions | PASS |
+| Restore an earlier drawing | PASS |
+| Preserve existing versions after restoration | PASS |
+| Reload and retrieve historical versions | PASS |
+| Display green outlines for additions | PASS |
+| Display red outlines for removals | PASS |
+| Display amber outlines for modifications | PASS |
+| Display dashed blue outlines for movement | PASS |
+| Rename a version | PASS |
+| Cancel version deletion | PASS |
+| Confirm version deletion | PASS |
+| Prevent Undo from modifying the active scene during comparison | PASS |
+| Prevent Delete from modifying the active scene during comparison | PASS |
 
-**What changed:** [VERIFY]
+The visual comparison indicators were checked using actual rendered canvas pixels.
 
-**Why the change was necessary:** [VERIFY]
+A restoration test confirmed that four historical entries remained available after restoring an earlier version and reloading the application.
 
-**Design impact:** [Explain whether it improved or degraded the original architecture.]
-
-### Change 2
-
-**File:** [VERIFY]
-
-**What changed:** [VERIFY]
-
-**Why the change was necessary:** [VERIFY]
-
-**Design impact:** [VERIFY]
-
-### Change 3
-
-**File:** [VERIFY]
-
-**What changed:** [VERIFY]
-
-**Why the change was necessary:** [VERIFY]
-
-**Design impact:** [VERIFY]
-
-### Overall Architectural Impact
-
-The goal of the implementation was to extend the existing architecture without unnecessarily modifying unrelated components.
-
-Version History introduces additional responsibilities involving persistence, comparison, and restoration.
-
-Separating these responsibilities from the existing drawing logic helps reduce unnecessary coupling.
-
-The completed source-code diff should demonstrate whether these design objectives were achieved.
+These tests demonstrate that the feature works beyond isolated unit testing.
 
 ---
 
-## 13. Code Complete Checklist
-
-The following checklist summarizes the completion and verification of the Version History feature.
+## 15. Code Complete Checklist
 
 ### Feature Completion
 
 - [x] Version History implemented.
 - [x] Snapshot creation verified.
-- [x] Snapshot persistence verified.
+- [x] Persistent storage verified.
 - [x] Version browsing verified.
+- [x] Version renaming verified.
+- [x] Version deletion verified.
+- [x] Historical preview verified.
 - [x] Version comparison verified.
 - [x] Visual difference detection verified.
-- [x] Historical snapshot preview verified.
-- [x] Version restoration verified.
 - [x] Non-destructive restoration verified.
-- [x] Existing functionality verified.
-- [x] All acceptance criteria verified.
+- [x] Drawing identity isolation verified.
+- [x] Undo and redo integration verified.
+- [x] Storage failure protection verified.
 
-### Testing
+### Testing and Validation
 
-- [x] Unit test cases verified.
-- [x] System-level test cases verified.
-- [x] Regression test cases verified.
-- [x] Snapshot persistence tested.
-- [x] Restoration behavior tested.
-- [x] Backward compatibility tested.
-- [x] All listed test cases passed.
+- [x] Unit tests passed.
+- [x] System-level tests passed.
+- [x] Full existing test suite passed.
+- [x] Browser workflow tests passed.
+- [x] TypeScript validation passed.
+- [x] ESLint validation passed.
+- [x] Scoped formatting checks passed.
+- [x] Production build passed.
+- [x] Git diff check passed.
 
-### Repository and Documentation Verification
+### Documentation and Repository
 
-- [ ] Exact full-suite terminal output included.
-- [ ] Linter output documented.
-- [ ] Formatter output documented.
-- [ ] Type-checking output documented.
-- [ ] Production build output documented.
-- [ ] Final diff reviewed.
-- [ ] Focused commit history confirmed.
-- [ ] DESIGN.md commit confirmed.
-- [ ] PR.md commit confirmed.
+- [x] Dedicated feature branch created.
+- [x] Implementation organized into focused commits.
+- [x] Architectural design document created.
+- [x] Pull request description created.
+- [x] Self-review findings documented.
+- [x] Known limitations documented.
+- [x] AI-assisted development documented.
 
 ### Completion Summary
 
-The Version History and Rollback feature has been implemented and its acceptance criteria have been verified.
+The Version History and Rollback feature is implemented and functionally verified.
 
-The feature successfully supports saving historical drawing states, comparing versions, and restoring earlier work without permanently deleting newer versions.
+All ten feature tests and all 131 existing test files passed.
 
-All listed functional test cases have been verified.
-
-Repository-level validation evidence and documentation are tracked separately.
+The implementation also passed the documented type checking, linting, formatting, production build, and Git diff checks.
 
 ---
 
-## 14. Self-Review
+## 16. Self-Review
 
-The assignment requires reviewing the complete feature diff.
+The self-review process identified several problems that were corrected during development.
 
-Command:
+### Improvement 1: Restoration and Undo Tracking
 
-```bash
-git diff main...your-feature-branch
-```
+**Original Problem**
 
-The purpose of this review is to evaluate the implementation from the perspective of another developer.
+Restoring historical element revisions could prevent the editor from correctly recognizing the changes associated with restoration.
 
-Important areas of review include:
+This affected undo and redo behavior.
 
-- Unnecessary changes to existing files.
-- Duplicated logic.
-- Unnecessary coupling.
-- Error handling.
-- Storage limitations.
-- Backward compatibility.
-- Readability.
-- Test coverage.
-- Data integrity during restoration.
+**Change Made**
 
-### Three Changes Made During Self-Review
+Restoration now provides fresh revisions for historical elements that already exist in the active drawing.
 
-#### Improvement 1
+The editor workflow test was updated to exercise restoration through the supported scene update mechanisms.
 
-**Original issue:** [VERIFY: actual issue discovered.]
+**Why This Improved the Design**
 
-**Change made:** [Describe the correction.]
+The feature now works with the existing editor change tracking system rather than bypassing it.
 
-**Why it improved the implementation:** [Explain.]
+This allows restoration to behave like a normal reversible editing operation.
 
-#### Improvement 2
+---
 
-**Original issue:** [VERIFY: actual issue discovered.]
+### Improvement 2: Drawing History Isolation
 
-**Change made:** [Describe the correction.]
+**Original Problem**
 
-**Why it improved the implementation:** [Explain.]
+The initial scope test checked whether separate repository identifiers produced separate histories.
 
-#### Improvement 3
+However, this did not fully verify the actual file-import workflow.
 
-**Original issue:** [VERIFY: actual issue discovered.]
+**Change Made**
 
-**Change made:** [Describe the correction.]
+A real editor workflow test was added to open a different drawing and verify that its history remains separate.
 
-**Why it improved the implementation:** [Explain.]
+The test also checks the behavior after remounting the editor.
+
+**Why This Improved the Design**
+
+The updated test verifies the complete integration between drawing identity, file import, and persistent history.
+
+This provides stronger evidence than testing repository keys alone.
+
+---
+
+### Improvement 3: Historical Image Identifier Collisions
+
+**Original Problem**
+
+A historical image could use the same identifier as an active image containing different data.
+
+Restoration could therefore interfere with image data required by the existing drawing or undo history.
+
+**Change Made**
+
+Historical images receive a fresh identifier when a conflicting image identifier is detected.
+
+A unit test verifies that the restored drawing references the correct image while preserving the original image data.
+
+**Why This Improved the Design**
+
+The correction protects drawing integrity and makes restoration safer for drawings containing embedded images.
+
+---
+
+### Additional Review Improvements
+
+Additional issues identified and corrected during development included:
+
+- Incorrect preview labeling.
+- Dialog accessibility behavior.
+- An undo test fixture that bypassed normal editor revision tracking.
+- Restoring unsupported application settings.
+- Opening the history database before it was needed.
+- Preserving the outgoing backup when an editor operation fails.
+- Preventing keyboard and clipboard actions from modifying the active drawing during history interactions.
 
 ### Most Likely Reviewer Objection
 
-One potential reviewer concern is the amount of storage required to maintain multiple historical versions of a drawing.
+The most likely reviewer concern is the storage cost of full drawing snapshots.
 
-If full snapshots are stored, large drawings containing many elements or embedded images could consume significant storage space.
+Large drawings containing many images could consume significant browser storage if users create many historical versions.
 
-The advantage of full snapshots is that they simplify restoration and reduce dependencies between versions.
+Full snapshots were selected because each historical version remains independently recoverable.
+
+This makes restoration and version deletion easier to implement reliably.
 
 The tradeoff is increased storage usage.
 
-A possible future improvement would be to introduce snapshot compression, retention limits, or incremental storage.
+A future implementation could investigate compression, deduplication, or incremental storage.
 
-The actual reviewer concern and justification should be confirmed against the implemented persistence strategy.
+### Additional Reviewer Concerns
+
+#### Why does reopening the same file create a new timeline?
+
+Browser file handles are not always available, and different files may have identical names.
+
+Creating a new drawing identifier avoids incorrectly combining unrelated histories.
+
+#### What happens if storage fills during restoration?
+
+The active drawing is not replaced until the outgoing and restored snapshots have been saved successfully.
+
+A failed storage transaction leaves the active drawing unchanged.
+
+#### Can historical embedded content become active?
+
+Historical previews use canvas rendering.
+
+Restoration disables generated iframe content and external embed sources.
 
 ---
 
-## 15. Pull Request Documentation
+## 17. Pull Request Description
 
-Although an upstream pull request is optional, the assignment requires a reviewable pull request description.
+The assignment requires a pull request description even if the feature is not submitted upstream.
 
-The required file is:
+The completed document is available here:
 
-`docs/PR.md`
+[View docs/PR.md](https://github.com/gpetitt/excalidraw/blob/feat/diagram-version-history/docs/PR.md)
 
 ### Problem Being Solved
 
 Users need a way to preserve important versions of their drawings and recover previous work without relying entirely on undo and redo.
 
-### Proposed Solution
+### Solution
 
-Introduce Version History as an integrated Excalidraw feature that supports saving, comparing, previewing, and restoring diagram snapshots.
+Introduce an integrated local version history system that supports saving, comparing, previewing, renaming, deleting, and restoring drawing snapshots.
 
 ### Major Changes
 
-- Introduce historical diagram snapshots.
-- Provide access to saved versions.
-- Support visual comparison between versions.
-- Detect meaningful changes between drawing elements.
-- Support restoration of historical drawings.
-- Preserve existing historical versions during restoration.
-- Provide persistence across application refreshes.
-- Add tests covering the new functionality.
+- Added persistent snapshot storage.
+- Added drawing timeline identifiers.
+- Added version comparison logic.
+- Added a Version History menu entry and dialog.
+- Added side-by-side historical drawing previews.
+- Added non-destructive restoration.
+- Integrated restoration with existing undo and redo.
+- Added unit and system-level tests.
+- Added architectural and testing documentation.
 
-### How to Reproduce
+### Risks and Backward Compatibility
 
-1. Launch Excalidraw locally.
-2. Create a drawing containing several elements.
-3. Open Version History.
-4. Save the current drawing as Version 1.
-5. Modify, add, or remove elements.
-6. Save the modified drawing as Version 2.
-7. Compare Version 1 and Version 2.
-8. Inspect the detected differences.
-9. Preview Version 1.
-10. Restore Version 1.
-11. Confirm that Version 2 remains available.
-12. Refresh the application.
-13. Confirm that the version history persists.
+The primary concerns are storage usage, drawing replacement boundaries, image integrity, and coordination between snapshot storage and existing autosave.
 
-### Risks and Limitations
+The existing Excalidraw file format remains unchanged.
 
-The primary architectural concerns involve storage usage, compatibility with existing scene data, and preserving drawing integrity during restoration.
+The public editor callback is optional, preserving compatibility with existing consumers.
 
-The feature does not attempt to implement a complete distributed version control system.
+### Areas Requiring Reviewer Attention
 
-### Reviewer Attention
+- Drawing replacement and timeline identity.
+- Storage quota failure handling.
+- Restoration transaction behavior.
+- Image identifier collisions.
+- Integration with existing undo and redo.
+- Separation between IndexedDB history storage and active drawing autosave.
 
-A reviewer should pay particular attention to:
+### Upstream Pull Request
 
-- Integration with existing editor state.
-- Correctness of snapshot restoration.
-- Storage and retrieval behavior.
-- Handling of malformed historical data.
-- Preservation of newer versions.
-- Compatibility with undo and redo.
-
-**PR document:** [VERIFY: link to docs/PR.md in the feature branch]
-
-**Upstream pull request status:** Not claimed.
-
-A merged upstream pull request is optional extra credit, not a requirement for completing Part 1.
+No upstream pull request or merged contribution is claimed for extra credit.
 
 ---
 
-## 16. Five-Minute Demonstration Plan
+## 18. How to Run and Demonstrate the Feature
 
-### Minute 1 — Introduce the Feature
+### Install Dependencies
 
-Explain that the feature adds persistent diagram versions to Excalidraw.
+From the repository root:
 
-Show the Version History entry point and explain the difference between saved versions and undo and redo.
+```powershell
+yarn.cmd install --frozen-lockfile
+```
 
-### Minute 2 — Create and Compare Versions
+### Launch Excalidraw
 
-Create a snapshot of a drawing.
+```powershell
+yarn.cmd --cwd excalidraw-app vite --host 127.0.0.1
+```
 
-Modify several elements and create another snapshot.
+Open the local address displayed by Vite.
 
-Open the comparison interface and demonstrate how changes are identified.
+### Demonstration Instructions
 
-### Minute 3 — Restore an Earlier Version
+1. Draw a rectangle and add a text label.
+2. Open Main Menu > Version History.
+3. Enter Version 1 and select Save version.
+4. Close the Version History dialog.
+5. Move the rectangle.
+6. Change the text label.
+7. Add an arrow.
+8. Open Version History and save Version 2.
+9. Select Compare versions.
+10. Choose Version 1 and Version 2.
+11. Inspect the visual differences.
+12. Exit comparison mode.
+13. Select Version 1.
+14. Select Restore and confirm the restoration.
+15. Verify that Version 2 remains available.
+16. Verify that Before restore appears in history.
+17. Close the dialog and undo the restoration.
+18. Redo the restoration.
+19. Refresh the application.
+20. Reopen Version History and confirm that saved versions remain available.
+21. Rename a version.
+22. Delete a version with confirmation.
+23. Open a different drawing and confirm that it has a separate timeline.
 
-Select the older snapshot.
+---
 
-Preview it and restore it.
-
-Demonstrate that the previous history remains available.
-
-### Minute 4 — Explain the Architecture
-
-Show the logical architecture diagram.
-
-Explain the most important design decision, such as full snapshots versus incremental changes or independent version history versus undo and redo reuse.
-
-Explain why the rejected approach was not chosen.
-
-### Minute 5 — Code Review and Reflection
-
-Open the Git diff.
-
-Explain the existing-code change that required the most care.
-
-Show the relevant test results.
-
-Finish by explaining what could be improved if the feature were redesigned or expanded.
-
-### Demonstration Summary
+## 19. Five-Minute Presentation Plan
 
 | Time | Demonstration |
 |---|---|
-| 0:00 - 1:00 | Introduce Version History |
-| 1:00 - 2:00 | Create and compare snapshots |
-| 2:00 - 3:00 | Restore a previous version |
-| 3:00 - 4:00 | Explain architecture and design decisions |
-| 4:00 - 5:00 | Review code, testing, and future improvements |
+| 0:00 - 1:00 | Introduce Version History and create Version 1. |
+| 1:00 - 2:00 | Modify the drawing and create Version 2. |
+| 2:00 - 3:00 | Compare both versions and explain the visual indicators. |
+| 3:00 - 4:00 | Restore Version 1 and demonstrate preserved history and undo/redo. |
+| 4:00 - 5:00 | Demonstrate persistence, explain the architecture, and discuss a design tradeoff. |
+
+### Architectural Decision to Present
+
+The main decision is using full snapshots instead of incremental changes.
+
+Full snapshots require more storage but allow each historical version to remain independently recoverable.
+
+### Existing-Code Change to Present
+
+The editor's restoration and revision tracking integration is an important change to review.
+
+It allows the restored drawing to participate in the existing undo and redo system.
+
+### What I Would Do Differently
+
+If I were starting the project again, I would evaluate storage performance earlier.
+
+Full snapshots are reliable, but drawings containing many images can consume significant storage.
+
+I would also test drawing identity and undo integration earlier because those areas depend heavily on existing application behavior.
 
 ---
 
-## 17. AI Use Log
+## 20. Known Limitations and Future Improvements
 
-AI assistance was used during planning and implementation.
+### Current Limitations
 
-### ChatGPT
-
-ChatGPT helped with:
-
-- Brainstorming possible final project features.
-- Selecting Version History and Rollback.
-- Defining initial feature requirements.
-- Exploring architectural alternatives.
-- Planning the implementation workflow.
-- Preparing a comprehensive implementation prompt for Codex.
-- Drafting this Wiki documentation.
-
-### Codex
-
-Codex was used locally within the Excalidraw repository.
-
-Codex was instructed to:
-
-- Investigate the existing Excalidraw architecture.
-- Create the design document.
-- Implement the Version History feature.
-- Add unit and system-level tests.
-- Run validation commands.
-- Review changes.
-- Prepare documentation.
-
-The implementation was completed using a comprehensive prompt that defined the feature requirements, architectural constraints, testing expectations, and documentation requirements.
-
-### Human Involvement
-
-My involvement included:
-
-- Selecting the final project feature.
-- Defining the intended functionality.
-- Choosing to include version comparison and rollback.
-- Providing the implementation requirements.
-- Running Codex within the local repository.
-- Verifying the listed functional test cases.
-- Confirming that the feature met the acceptance criteria.
-
-### Verification
-
-All listed functional acceptance criteria and test cases were verified following implementation.
-
-Exact automated test output, source-code review findings, and repository validation evidence should be retained as supporting documentation.
-
-### AI Limitations
-
-AI-generated implementations can contain unnecessary complexity, incorrect assumptions, or unexpected behavior.
-
-For this reason, functional verification is important before considering an implementation complete.
-
-The use of AI does not replace the responsibility to understand the architecture, review the source code, and verify the behavior of the finished feature.
-
----
-
-## 18. Reflection
-
-This project demonstrates how adding a feature to an existing open-source application requires more than writing new code.
-
-The difficult part is integrating new behavior without disrupting the existing architecture.
-
-Version History introduces several responsibilities that must work together, including storing historical data, comparing versions, updating the user interface, and restoring application state.
-
-One of the most important design considerations is preserving user data.
-
-A version history system would not be very useful if restoring an older version caused newer work to disappear permanently.
-
-Non-destructive restoration addresses this problem by preserving the existing history.
-
-Another important consideration is the separation between undo and redo and long-term version management.
-
-These features solve similar but different problems. Keeping their responsibilities separate can make the application easier to maintain and extend.
-
-Testing is especially important because a version history feature must protect user data rather than create new opportunities to lose it.
-
-The final implementation should be evaluated not only by whether it works, but also by whether another developer could understand, maintain, and safely extend it.
+- History is specific to the local browser and application origin.
+- History does not synchronize between devices.
+- History is not included in exported drawing files.
+- History is not shared during collaboration.
+- Reopening a previously opened file creates a new timeline.
+- Archived timelines cannot currently be browsed or deleted through the interface.
+- Large drawings can consume significant storage.
+- Large historical drawings may render slowly.
+- Clearing browser site data removes stored history.
+- The interface currently uses English.
+- Automatic snapshots and retention policies are not included.
 
 ### Future Improvements
 
 Possible future improvements include:
 
-- Automatic snapshot creation.
-- Snapshot compression.
+- Automatic checkpoint creation.
 - Configurable retention limits.
+- Snapshot compression.
+- Image data deduplication.
+- Archived timeline management.
+- History import and export.
 - Cloud synchronization.
-- Collaborative version history.
-- More detailed visual comparison options.
-- Version branching.
-- Exporting and importing complete version histories.
+- Shared collaborative version history.
+- More detailed comparison filters.
+- Additional language support.
 
 These improvements could expand the feature without changing its primary purpose.
 
-### What I Would Do Differently
+---
 
-If I were to approach this project again, I would consider evaluating storage performance earlier in the design process.
+## 21. AI Use Log
 
-Version History has the potential to consume significant storage as drawings become larger and users create more snapshots.
+AI assistance was used during the planning, implementation, testing, and documentation of this project.
 
-Testing with larger drawings and longer version histories would help identify potential scalability concerns earlier.
+### ChatGPT
 
-I would also consider separating the implementation into smaller development phases to make architectural decisions and individual changes easier to review.
+ChatGPT assisted with:
+
+- Brainstorming possible final project features.
+- Exploring diagram comparison and version control.
+- Defining the Version History requirements.
+- Evaluating architectural alternatives.
+- Preparing the implementation prompt for Codex.
+- Reviewing the assignment requirements.
+- Preparing and updating the GitHub Wiki.
+- Reviewing repository documentation and implementation details.
+
+### Codex
+
+Codex was used locally within the Excalidraw repository.
+
+Codex investigated the existing scene import, persistence, undo, dialog, and rendering mechanisms.
+
+It created the design documentation before implementing production code.
+
+Codex assisted with:
+
+- Snapshot storage and management.
+- Comparison logic.
+- Version History interface.
+- Restoration functionality.
+- Editor integration.
+- Unit tests.
+- System-level tests.
+- Debugging.
+- Type checking and linting.
+- Production build validation.
+- Documentation.
+
+A comprehensive implementation prompt was used to guide the development process.
+
+### AI-Assisted Debugging
+
+A failing undo test helped identify a problem involving historical element revisions and the editor's existing change tracking.
+
+The restoration logic was corrected to provide appropriate revisions.
+
+Additional review identified issues involving drawing identity, image collisions, preview labels, and keyboard interaction.
+
+These issues were corrected and included in the documented validation process.
+
+### AI-Related Development Issues
+
+An overly broad formatting command was stopped during development.
+
+Two affected generated artifacts were recovered using their original reporting inputs.
+
+The original whitespace of an untracked characterization Markdown document could not be recovered.
+
+This demonstrates why AI-generated commands and repository modifications require review.
+
+### Human Involvement
+
+My involvement included:
+
+- Selecting the feature.
+- Defining the intended functionality.
+- Choosing to include visual comparison and rollback.
+- Providing the implementation requirements.
+- Running Codex in the local repository.
+- Verifying the functional test cases.
+- Confirming the acceptance criteria.
+- Preparing the final project submission.
+
+### Reflection on AI Use
+
+AI was useful for implementing a substantial feature within an existing codebase.
+
+However, the development process also demonstrated the importance of testing and understanding existing architecture.
+
+AI-generated code can contain incorrect assumptions, especially when interacting with complex state-management systems.
+
+The testing and review process was necessary to identify and correct these issues.
 
 ---
 
-## 19. Final Submission
+## 22. Project Reflection
 
-The assignment requires the following deliverables:
+This project demonstrates how adding a substantial feature to an existing application requires more than writing new code.
+
+The main challenge was integrating version management with Excalidraw's existing drawing state, persistence, and undo mechanisms.
+
+One important architectural lesson was the value of separating responsibilities.
+
+Snapshot management, comparison, persistence, and presentation solve different problems. Keeping these responsibilities separate makes the feature easier to understand and test.
+
+Another important lesson was the importance of protecting user data.
+
+A version history system would not be useful if restoring an older drawing permanently removed newer work.
+
+Non-destructive restoration addresses this problem by preserving both the outgoing drawing and the restored state.
+
+The project also demonstrates that architectural decisions involve tradeoffs.
+
+Full snapshots are easier to restore independently, but they consume more storage than incremental changes.
+
+For this implementation, reliability and maintainability were prioritized over storage optimization.
+
+Overall, the project provided practical experience with software architecture, security, testing, existing-code integration, and AI-assisted development.
+
+---
+
+## 23. Final Submission
+
+### Required Deliverables
 
 | Deliverable | Location |
 |---|---|
-| Completed feature branch | [VERIFY: GitHub branch URL] |
-| Design document | [VERIFY: docs/DESIGN.md URL] |
-| Pull request description | [VERIFY: docs/PR.md URL] |
+| Feature branch | [feat/diagram-version-history](https://github.com/gpetitt/excalidraw/tree/feat/diagram-version-history) |
+| Design document | [DESIGN.md](https://github.com/gpetitt/excalidraw/blob/feat/diagram-version-history/docs/DESIGN.md) |
+| Pull request description | [PR.md](https://github.com/gpetitt/excalidraw/blob/feat/diagram-version-history/docs/PR.md) |
+| Implementation summary | [Final-Project-Code-Complete.md](https://github.com/gpetitt/excalidraw/blob/feat/diagram-version-history/docs/Final-Project-Code-Complete.md) |
 | GitHub Wiki | Final Project: Code Complete |
-| AI Use Log | Section 17 and any separately required submission |
-| Optional upstream PR | Not claimed |
+| AI Use Log | Section 21 of this Wiki |
 
-The feature branch and Wiki page links must be submitted on OAKS.
+### Source Code Links
+
+- [Version History Repository](https://github.com/gpetitt/excalidraw/blob/feat/diagram-version-history/excalidraw-app/data/versionHistory.ts)
+- [Snapshot Management](https://github.com/gpetitt/excalidraw/blob/feat/diagram-version-history/excalidraw-app/data/versionSnapshots.ts)
+- [Comparison Engine](https://github.com/gpetitt/excalidraw/blob/feat/diagram-version-history/excalidraw-app/data/versionComparison.ts)
+- [Version History Dialog](https://github.com/gpetitt/excalidraw/blob/feat/diagram-version-history/excalidraw-app/components/VersionHistoryDialog.tsx)
+- [Version Preview](https://github.com/gpetitt/excalidraw/blob/feat/diagram-version-history/excalidraw-app/components/VersionPreview.tsx)
+- [Unit Tests](https://github.com/gpetitt/excalidraw/blob/feat/diagram-version-history/excalidraw-app/tests/versionHistory.test.ts)
+- [System Tests](https://github.com/gpetitt/excalidraw/blob/feat/diagram-version-history/excalidraw-app/tests/versionHistory.system.test.tsx)
 
 ### Repository Links
 
-- [Excalidraw Fork](https://github.com/gpetitt/excalidraw)
-- [Feature Branches](https://github.com/gpetitt/excalidraw/branches)
+- [Original Excalidraw Repository](https://github.com/excalidraw/excalidraw)
+- [My Excalidraw Fork](https://github.com/gpetitt/excalidraw)
+- [Feature Branch](https://github.com/gpetitt/excalidraw/tree/feat/diagram-version-history)
 - [GitHub Wiki](https://github.com/gpetitt/excalidraw/wiki)
+
+The feature branch and completed Wiki page are the required links for submission on OAKS.
 
 ---
 
-## 20. Conclusion
+## 24. Conclusion
 
-The Excalidraw Version History and Rollback project focuses on preserving diagram states, comparing revisions, and safely restoring earlier work.
+The Excalidraw Version History and Rollback feature introduces persistent drawing snapshots, visual version comparison, and safe restoration of historical drawing states.
 
-The project addresses software architecture through data modeling, persistence, separation of responsibilities, integration with existing code, security analysis, and backward compatibility.
+The feature is integrated into the existing Excalidraw application and reuses its editor, rendering, persistence, and undo mechanisms.
 
-The feature provides users with greater control over the development of their drawings and reduces the risk of permanently losing previous work.
-
-All listed functional acceptance criteria and test cases have been verified.
-
-### Final Functional Results
+### Final Project Results
 
 | Category | Result |
 |---|---|
-| Acceptance criteria | 12/12 Verified |
-| Unit test cases | All listed cases passed |
-| System-level testing | Passed |
-| Regression test cases | All listed cases passed |
+| Functional acceptance criteria | 17/17 Verified |
+| Feature tests | 10 passed |
+| Full test suite | 1,943 passed |
+| Test files | 131 passed |
+| Failed tests | 0 |
+| TypeScript | PASS |
+| ESLint | PASS |
+| Scoped formatting checks | PASS |
+| Production build | PASS |
+| Git diff validation | PASS |
 | Version creation | Verified |
-| Version comparison | Verified |
-| Version restoration | Verified |
-| History preservation | Verified |
+| Visual comparison | Verified |
+| Non-destructive restoration | Verified |
 | Persistent storage | Verified |
-| Functional feature completion | Complete |
+| Drawing isolation | Verified |
+| Architectural documentation | Complete |
+| Pull request documentation | Complete |
+| Functional implementation | Complete |
 
-The completed feature demonstrates the practical application of software architecture, design principles, security considerations, and software testing within an existing open-source project.
+The completed project demonstrates the practical application of software architecture, GRASP principles, design patterns, security analysis, automated testing, and integration with an existing open-source application.
